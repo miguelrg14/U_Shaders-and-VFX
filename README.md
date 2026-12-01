@@ -92,3 +92,15 @@ VFX Graph needs compute shaders, so these effects ship only in the Windows build
 
 - Third-party licence notice for part of the shader/script code: `BiRP_Shader-Notes/Assets/ShaderNotes/LICENSE_ThirdParty.txt`.
 - Everything else: this repository's licence (`LICENSE`).
+
+
+## Publishing to itch.io
+
+`.github/workflows/publish-itch.yml` uploads the game to itch.io with [butler](https://itch.io/docs/butler/) when a release is published and on every push to main (web build from GitHub Pages) (or by hand from **Actions > Publish to itch.io**). Every file of the release goes to its channel (web build -> `html5`, Windows -> `windows`, Linux -> `linux`, APK -> `android`).
+
+One-time setup in **Settings > Secrets and variables > Actions**:
+
+- Secret `BUTLER_API_KEY`: an API key from https://itch.io/user/settings/api-keys
+- Variable `ITCH_GAME`: the itch.io page as `user/game`, e.g. `miguel-rg14/shader-notes`
+
+The web build uses the full-window template in `Assets/WebGLTemplates/FullWindow`, so it fills the itch.io frame or the browser window at any size.
