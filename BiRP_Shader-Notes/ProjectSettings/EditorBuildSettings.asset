@@ -164,4 +164,31 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/ShaderNotes/52_Sky-Shader/52_Sky-Shader.unity
     guid: b14870d706eefd20ff5b557008b9d11c
+  - enabled: 1
+    path: Assets/ShaderNotes/53_Volumetric-Clouds/53_Volumetric-Clouds.unity
+    guid: 5ece7a581028b9998dfe03ebe543dcee
+  - enabled: 1
+    path: Assets/ShaderNotes/54_Raymarching-SDF/54_Raymarching-SDF.unity
+    guid: 573fceffa2a935ad978fb1666f51b70b
+  - enabled: 1
+    path: Assets/ShaderNotes/55_Raymarching-Fractal/55_Raymarching-Fractal.unity
+    guid: a1224b2a69807bedcb451835a7d222cb
+  - enabled: 1
+    path: Assets/ShaderNotes/56_Ray-Tracing/56_Ray-Tracing.unity
+    guid: 439e60ea78512ed5227f1da6dc645005
+  - enabled: 1
+    path: Assets/ShaderNotes/57_GPU-Text-Rendering/57_GPU-Text-Rendering.unity
+    guid: 9a9d5c44edbbdc50023d986d0da7cfa4
+  - enabled: 1
+    path: Assets/ShaderNotes/58_Planet-Atmosphere-Ocean/58_Planet-Atmosphere-Ocean.unity
+    guid: 5f6f4b044c65a507ae69aab55ad0f5d7
+  - enabled: 1
+    path: Assets/ShaderNotes/59_Billboard-Shader/59_Billboard-Shader.unity
+    guid: 69ae754aa2b908f9bfd1066105e0b51b
+  - enabled: 1
+    path: Assets/ShaderNotes/60_Draw-Procedural/60_Draw-Procedural.unity
+    guid: bda4f3d61d85dfa11cd45d42cc3a9234
+  - enabled: 1
+    path: Assets/ShaderNotes/61_GPU-Instancing-Indirect/61_GPU-Instancing-Indirect.unity
+    guid: d5fdc3593b436cdecb6824785558ab67
   m_configObjects: {}

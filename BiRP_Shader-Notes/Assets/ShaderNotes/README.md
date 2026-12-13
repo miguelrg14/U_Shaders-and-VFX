@@ -62,3 +62,12 @@ one folder and one demo scene per topic.
 | 50 | [Cliff terrain shader](50_Cliff-Terrain/README.md) |
 | 51 | [Stylized water shader](51_Stylized-Water/README.md) |
 | 52 | [Sky shader](52_Sky-Shader/README.md) |
+| 53 | [Volumetric clouds](53_Volumetric-Clouds/README.md) |
+| 54 | [Ray marching (signed distance fields)](54_Raymarching-SDF/README.md) |
+| 55 | [Ray marching a fractal (Mandelbulb)](55_Raymarching-Fractal/README.md) |
+| 56 | [Ray tracing (path tracer)](56_Ray-Tracing/README.md) |
+| 57 | [GPU text rendering (Bézier glyphs)](57_GPU-Text-Rendering/README.md) |
+| 58 | [Planet atmosphere and ocean](58_Planet-Atmosphere-Ocean/README.md) |
+| 59 | [Billboard shader](59_Billboard-Shader/README.md) |
+| 60 | [DrawProcedural (no mesh)](60_Draw-Procedural/README.md) |
+| 61 | [Indirect GPU instancing](61_GPU-Instancing-Indirect/README.md) |

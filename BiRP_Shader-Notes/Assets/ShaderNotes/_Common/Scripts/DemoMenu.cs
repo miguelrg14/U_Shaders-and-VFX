@@ -26,11 +26,21 @@ namespace ShaderStudy
                 string sceneName = Path.GetFileNameWithoutExtension(path);
                 sceneNames[i] = sceneName.Replace('_', ' ').Replace('-', ' ');
 #if UNITY_WEBGL
-                // WebGL has no geometry or tessellation shaders: these demos only work in the desktop build.
-                if (sceneName.StartsWith("45_") || sceneName.StartsWith("46_") || sceneName.StartsWith("47_") || sceneName.StartsWith("48_"))
+                if (IsDesktopOnly(sceneName))
                     sceneNames[i] += "  (desktop only)";
 #endif
             }
+        }
+
+        // WebGL has no geometry/tessellation shaders (45-48) and no compute shaders or
+        // structured buffers (53-58, 60, 61): these demos only work in the desktop build.
+        private static readonly string[] desktopOnly = { "45_", "46_", "47_", "48_", "53_", "54_", "55_", "56_", "57_", "58_", "60_", "61_" };
+
+        private static bool IsDesktopOnly(string sceneName)
+        {
+            foreach (string prefix in desktopOnly)
+                if (sceneName.StartsWith(prefix)) return true;
+            return false;
         }
 
         private void OnGUI()

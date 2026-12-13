@@ -16,7 +16,7 @@ materials and a README.
 
 - **Unity:** 6000.6.8f1, **Built-in Render Pipeline** (surface shaders, `GrabPass`, `OnRenderImage`).
 - **Play it:** [in the browser](https://miguelrg14.github.io/U_Shaders-and-VFX/) (demos 45-48 need geometry/tessellation
-  shaders, so they only work in the desktop build) or download the Windows build from
+  shaders and 53-58, 60-61 need compute shaders, so they only work in the desktop build) or download the Windows build from
   [Releases](https://github.com/miguelrg14/U_Shaders-and-VFX/releases).
 - **Start here:** open `BiRP_Shader-Notes/Assets/ShaderNotes/_Common/Scenes/00_Menu.unity` and press Play. All demos are in the
   Build Settings, so you can jump between them: **N / B** next / previous, **M** menu, **H** hide the info panel,
@@ -24,7 +24,8 @@ materials and a README.
 - **Structure:** `BiRP_Shader-Notes/Assets/ShaderNotes/NN_Topic/` contains `Shaders/`, `Scripts/`, `Materials/`, `Textures/`,
   the scene and a `README.md`. `_Common/` holds the shared demo helpers (info panel, menu, orbit camera,
   animators, particle/mesh builders).
-- **Textures** are procedurally generated (noises, ramps, LUTs, SDFs, normal maps, cubemap...).
+- **Textures** are mostly procedurally generated (noises, ramps, LUTs, SDFs, normal maps, cubemap...). Note 57 reads its
+  `.ttf` fonts from `BiRP_Shader-Notes/Assets/StreamingAssets/TextRendering/` (each font with its own licence).
 
 | # | Topic |
 |---|-------|
@@ -80,6 +81,15 @@ materials and a README.
 | 50 | [Cliff terrain shader](BiRP_Shader-Notes/Assets/ShaderNotes/50_Cliff-Terrain/README.md) |
 | 51 | [Stylized water shader](BiRP_Shader-Notes/Assets/ShaderNotes/51_Stylized-Water/README.md) |
 | 52 | [Sky shader](BiRP_Shader-Notes/Assets/ShaderNotes/52_Sky-Shader/README.md) |
+| 53 | [Volumetric clouds](BiRP_Shader-Notes/Assets/ShaderNotes/53_Volumetric-Clouds/README.md) |
+| 54 | [Ray marching (signed distance fields)](BiRP_Shader-Notes/Assets/ShaderNotes/54_Raymarching-SDF/README.md) |
+| 55 | [Ray marching a fractal (Mandelbulb)](BiRP_Shader-Notes/Assets/ShaderNotes/55_Raymarching-Fractal/README.md) |
+| 56 | [Ray tracing (path tracer)](BiRP_Shader-Notes/Assets/ShaderNotes/56_Ray-Tracing/README.md) |
+| 57 | [GPU text rendering (Bézier glyphs)](BiRP_Shader-Notes/Assets/ShaderNotes/57_GPU-Text-Rendering/README.md) |
+| 58 | [Planet atmosphere and ocean](BiRP_Shader-Notes/Assets/ShaderNotes/58_Planet-Atmosphere-Ocean/README.md) |
+| 59 | [Billboard shader](BiRP_Shader-Notes/Assets/ShaderNotes/59_Billboard-Shader/README.md) |
+| 60 | [DrawProcedural (no mesh)](BiRP_Shader-Notes/Assets/ShaderNotes/60_Draw-Procedural/README.md) |
+| 61 | [Indirect GPU instancing](BiRP_Shader-Notes/Assets/ShaderNotes/61_GPU-Instancing-Indirect/README.md) |
 
 ## VFX notes (`URP_VFX-Notes`)
 
