@@ -8,19 +8,20 @@ namespace GpuInstancing
 		public Mesh mesh;
 		public Shader instanceShader;
 		public ComputeShader animateCompute;
+		public float maxRadius = 30;
+		public float instanceScale = 0.4f;
 
 		Material material;
 		ComputeBuffer particleBuffer;
 		ComputeBuffer argsBuffer;
 		Bounds bounds;
 
-		const float displaySize = 1;
 
 		void Start()
 		{
 			material = new Material(instanceShader);
 			material.enableInstancing = true;
-			bounds = new Bounds(Vector3.zero, Vector3.one * 1000);
+			bounds = new Bounds(transform.position, Vector3.one * maxRadius * 2.5f);
 
 			// Create args buffer
 			uint[] args = { mesh.GetIndexCount(0), (uint)numInstances, mesh.GetIndexStart(0), mesh.GetBaseVertex(0), 0 };
@@ -47,6 +48,11 @@ namespace GpuInstancing
 		void Update()
 		{
 			animateCompute.SetFloat("deltaTime", Time.deltaTime);
+			animateCompute.SetFloat("maxRadius", maxRadius);
+
+			Light sun = RenderSettings.sun;
+			material.SetVector("_SunDir", sun != null ? -sun.transform.forward : Vector3.up);
+			material.SetFloat("_Scale", instanceScale);
 			animateCompute.Dispatch(0, Mathf.CeilToInt(particleBuffer.count / 64f), 1, 1);
 
 			Graphics.DrawMeshInstancedIndirect(mesh, 0, material, bounds, argsBuffer);

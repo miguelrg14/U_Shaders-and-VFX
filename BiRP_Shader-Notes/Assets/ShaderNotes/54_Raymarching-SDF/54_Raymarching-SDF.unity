@@ -387,6 +387,7 @@ GameObject:
   - component: {fileID: 783089568}
   - component: {fileID: 783089567}
   - component: {fileID: 783089570}
+  - component: {fileID: 990000020}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -641,6 +642,121 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   title: "54 · Ray marching (signed distance fields)"
-  description: "A compute shader ray-marches a scene made of signed distance functions (sphere, box, torus, prism, cylinder). Each Shape component sends its type, transform, colour and blend operation (union, smooth blend, cut, mask) to the GPU every frame. Normals come from the SDF gradient and shadows from a second march towards the light."
-  controls: "Move / scale the Shape objects in the Scene view (also works in edit mode)\nN / B: next / previous demo · M: menu · H: hide this panel"
+  description: "A compute shader ray-marches a scene made of signed distance functions (sphere, box, torus, prism, cylinder). Each Shape component sends its type, position, scale, colour and blend operation (union, smooth blend, cut, mask) to the GPU every frame. Normals come from the SDF gradient and shadows from a second march towards the light."
+  controls: "Right mouse drag: orbit · Wheel: zoom · Middle mouse drag: pan\nMove / scale the Shape objects in the Scene view (also works in edit mode)\nN / B: next / previous demo · M: menu · H: hide this panel"
   showPanel: 1
+--- !u!114 &990000020
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 783089566}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3b2e85bb89a9fc24724cbe930fcf250e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  target: {x: 3, y: 1, z: 2}
+  rotateSpeed: 4
+  zoomSpeed: 2
+  panSpeed: 0.02
+  minDistance: 3
+  maxDistance: 40
+  autoOrbitSpeed: 0
+--- !u!1 &990000030
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 990000032}
+  - component: {fileID: 990000031}
+  m_Layer: 0
+  m_Name: Prism
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &990000031
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 990000030}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de40a92cb206cab9a7aecc90718fe5b7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  shapeType: 3
+  operation: 0
+  colour: {r: 0.95, g: 0.75, b: 0.2, a: 1}
+  blendStrength: 0
+  numChildren: 0
+--- !u!4 &990000032
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 990000030}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 4.5, y: 0.5, z: 7.2}
+  m_LocalScale: {x: 1.6, y: 1, z: 0.8}
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_RootOrder: 8
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &990000040
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 990000042}
+  - component: {fileID: 990000041}
+  m_Layer: 0
+  m_Name: Cylinder
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &990000041
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 990000040}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de40a92cb206cab9a7aecc90718fe5b7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  shapeType: 4
+  operation: 0
+  colour: {r: 0.2, g: 0.6, b: 0.95, a: 1}
+  blendStrength: 0
+  numChildren: 0
+--- !u!4 &990000042
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 990000040}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 6.5, y: 1.1, z: 4.2}
+  m_LocalScale: {x: 0.6, y: 0.9, z: 0.6}
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_RootOrder: 9
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}

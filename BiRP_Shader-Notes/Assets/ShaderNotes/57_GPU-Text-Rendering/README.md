@@ -22,5 +22,6 @@ Resolution-independent text rendered from the font outlines, without a texture a
 ## Implementation notes
 
 - Font paths use `Application.streamingAssetsPath`, so the demo also works in a desktop build.
+- Only one weight of each font is shipped; `FontExampleLibrary` lists just those faces and falls back to the other weight when the requested file is missing.
 - Curves are stored relative to the glyph bounds so the precision does not depend on the font units.
 - Curves are assumed monotonic in y. Where two curves meet at the ray height, only one is counted if both go the same way, and both or neither if they go opposite ways, which avoids double counting.

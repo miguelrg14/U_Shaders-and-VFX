@@ -193,6 +193,7 @@ GameObject:
   - component: {fileID: 534669906}
   - component: {fileID: 534669904}
   - component: {fileID: 534669903}
+  - component: {fileID: 990000020}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -406,6 +407,25 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   title: "55 · Ray marching a fractal (Mandelbulb)"
-  description: "The Mandelbulb distance estimator ray-marched in a compute shader. Colour mixes the normal-based lighting with the escape iteration count, and the number of marching steps darkens creases (cheap ambient occlusion). The power keeps increasing in Play mode, so the shape morphs."
-  controls: "Inspector: FractalMaster (Main Camera)\nN / B: next / previous demo · M: menu · H: hide this panel"
+  description: "The Mandelbulb distance estimator ray-marched in a compute shader. Colour mixes the normal-based lighting with the escape iteration count, and the number of marching steps darkens creases (cheap ambient occlusion). In Play mode the power ping-pongs between 1.5 and 12, so the shape keeps morphing."
+  controls: "Right mouse drag: orbit · Wheel: zoom · Middle mouse drag: pan\nInspector: FractalMaster (Main Camera)\nN / B: next / previous demo · M: menu · H: hide this panel"
   showPanel: 1
+--- !u!114 &990000020
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 534669902}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3b2e85bb89a9fc24724cbe930fcf250e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  target: {x: 0, y: 0, z: 0}
+  rotateSpeed: 4
+  zoomSpeed: 2
+  panSpeed: 0.02
+  minDistance: 1.4
+  maxDistance: 8
+  autoOrbitSpeed: 0

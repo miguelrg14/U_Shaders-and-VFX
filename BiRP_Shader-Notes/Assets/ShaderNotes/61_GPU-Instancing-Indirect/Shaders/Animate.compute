@@ -9,8 +9,9 @@ struct Particle
 RWStructuredBuffer<Particle> Particles;
 uint numParticles;
 float deltaTime;
+float maxRadius;
 
-// Schechter - Bridson hash: www.cs.ubc.ca/~rbridson/docs/schechter-sca08-turbulence.pdf
+// Schechter - Bridson hash
 uint hash(uint state)
 {
 	state = (state ^ 2747636419u) * 2654435769u;
@@ -30,9 +31,15 @@ void CSMain (uint3 id : SV_DispatchThreadID)
 {
 	if (id.x >= numParticles) { return; }
 
-	float speed = scaleToRange01(hash(id.x)) * 10;
-	float3 dir = normalize(Particles[id.x].position);
-	float3 velocity = dir * speed;
-	Particles[id.x].position += velocity * deltaTime;
+	// Every particle moves outwards along its own direction at a fixed random speed
+	float speed = 1 + scaleToRange01(hash(id.x)) * 9;
+	float3 pos = Particles[id.x].position;
+	float3 dir = normalize(pos);
+	float radius = length(pos) + speed * deltaTime;
+
+	// Past the outer radius it restarts near the centre, so the burst loops forever
+	if (radius > maxRadius) radius = max(radius - maxRadius, 0.05);
+
+	Particles[id.x].position = dir * radius;
 	Particles[id.x].colour = dir * 0.5 + 0.5;
 }

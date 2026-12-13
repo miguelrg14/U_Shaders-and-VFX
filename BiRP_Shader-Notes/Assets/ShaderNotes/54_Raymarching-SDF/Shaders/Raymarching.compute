@@ -51,14 +51,18 @@ float TorusDistance(float3 eye, float3 centre, float r1, float r2)
     return length(q)-r2;
 }
 
+// Triangular prism along z: h.x = triangle size, h.y = half depth
 float PrismDistance(float3 eye, float3 centre, float2 h) {
-    float3 q = abs(eye-centre);
-    return max(q.z-h.y,max(q.x*0.866025+eye.y*0.5,-eye.y)-h.x*0.5);
+    float3 p = eye-centre;
+    float3 q = abs(p);
+    return max(q.z-h.y,max(q.x*0.866025+p.y*0.5,-p.y)-h.x*0.5);
 }
 
 
+// Capped cylinder along y: h.x = radius, h.y = half height
 float CylinderDistance(float3 eye, float3 centre, float2 h) {
-    float2 d = abs(float2(length((eye).xz), eye.y)) - h;
+    float3 p = eye-centre;
+    float2 d = abs(float2(length(p.xz), p.y)) - h;
     return length(max(d,0.0)) + max(min(d.x,0),min(d. y,0));
 }
 
@@ -133,6 +137,12 @@ float GetShapeDistance(Shape shape, float3 eye) {
     }
     else if (shape.shapeType == 2) {
         return TorusDistance(eye, shape.position, shape.size.x, shape.size.y);
+    }
+    else if (shape.shapeType == 3) {
+        return PrismDistance(eye, shape.position, shape.size.xz);
+    }
+    else if (shape.shapeType == 4) {
+        return CylinderDistance(eye, shape.position, shape.size.xy);
     }
 
     return maxDst;

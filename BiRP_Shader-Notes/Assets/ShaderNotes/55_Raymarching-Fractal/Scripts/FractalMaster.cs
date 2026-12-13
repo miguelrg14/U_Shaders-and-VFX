@@ -19,15 +19,15 @@ public class FractalMaster : MonoBehaviour {
     [Range (0, 1)] public float blueB;
 
     RenderTexture target;
+    float animTime;
     Camera cam;
     Light directionalLight;
 
     [Header ("Animation Settings")]
     public float powerIncreaseSpeed = 0.2f;
+    [Tooltip ("Power oscillates between these values in Play mode")]
+    public Vector2 powerRange = new Vector2 (1.5f, 12f);
 
-    void Start() {
-        Application.targetFrameRate = 60;
-    }
     
     void Init () {
         cam = Camera.current;
@@ -37,7 +37,9 @@ public class FractalMaster : MonoBehaviour {
     // Animate properties
     void Update () {
         if (Application.isPlaying) {
-            fractalPower += powerIncreaseSpeed * Time.deltaTime;
+            // Ping-pong so the shape keeps morphing instead of growing without limit
+            animTime += powerIncreaseSpeed * Time.deltaTime;
+            fractalPower = powerRange.x + Mathf.PingPong (animTime, powerRange.y - powerRange.x);
         }
     }
 

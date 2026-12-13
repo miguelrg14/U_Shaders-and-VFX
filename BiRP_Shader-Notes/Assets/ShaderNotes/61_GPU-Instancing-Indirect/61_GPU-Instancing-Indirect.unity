@@ -182,6 +182,7 @@ GameObject:
   - component: {fileID: 904405242}
   - component: {fileID: 904405241}
   - component: {fileID: 904405240}
+  - component: {fileID: 990000020}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -248,7 +249,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 904405239}
   m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
-  m_LocalPosition: {x: 0, y: 0, z: 100}
+  m_LocalPosition: {x: 30, y: 25, z: 60}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -394,6 +395,25 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   title: "61 · Indirect GPU instancing"
-  description: "100 000 meshes in one draw call: Graphics.DrawMeshInstancedIndirect takes its instance count from an arguments buffer, and the shader reads per-instance position and colour from a StructuredBuffer indexed by SV_InstanceID. A compute shader moves the instances every frame, so nothing goes back to the CPU."
-  controls: "N / B: next / previous demo · M: menu · H: hide this panel"
+  description: "100 000 meshes in one draw call: Graphics.DrawMeshInstancedIndirect takes its instance count from an arguments buffer, and the shader reads per-instance position and colour from a StructuredBuffer indexed by SV_InstanceID. A compute shader moves the instances outwards every frame and restarts them near the centre past a maximum radius, so nothing goes back to the CPU."
+  controls: "Right mouse drag: orbit · Wheel: zoom · Middle mouse drag: pan\nInspector: InstancingExample (numInstances, maxRadius, instanceScale)\nN / B: next / previous demo · M: menu · H: hide this panel"
   showPanel: 1
+--- !u!114 &990000020
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 904405239}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3b2e85bb89a9fc24724cbe930fcf250e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  target: {x: 0, y: 0, z: 0}
+  rotateSpeed: 4
+  zoomSpeed: 2
+  panSpeed: 0.02
+  minDistance: 5
+  maxDistance: 150
+  autoOrbitSpeed: 5
