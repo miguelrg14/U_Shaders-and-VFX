@@ -85,7 +85,9 @@ Shader "Hidden/Clouds"
             float lightAbsorptionTowardSun;
             float lightAbsorptionThroughCloud;
             float darknessThreshold;
-            float4 _LightColor0;
+            // Sun set from script: _WorldSpaceLightPos0/_LightColor0 are not bound during a Blit
+            float3 sunDir;
+            float4 sunColor;
             float4 colA;
             float4 colB;
 
@@ -216,7 +218,7 @@ Shader "Hidden/Clouds"
 
             // Calculate proportion of light that reaches the given point from the lightsource
             float lightmarch(float3 position) {
-                float3 dirToLight = _WorldSpaceLightPos0.xyz;
+                float3 dirToLight = sunDir;
                 float dstInsideBox = rayBoxDst(boundsMin, boundsMax, position, 1/dirToLight).y;
                 
                 float stepSize = dstInsideBox/numStepsLight;
@@ -297,7 +299,7 @@ Shader "Hidden/Clouds"
                 randomOffset *= rayOffsetStrength;
                 
                 // Phase function makes clouds brighter around sun
-                float cosAngle = dot(rayDir, _WorldSpaceLightPos0.xyz);
+                float cosAngle = dot(rayDir, sunDir);
                 float phaseVal = phase(cosAngle);
 
                 float dstTravelled = randomOffset;
@@ -330,7 +332,7 @@ Shader "Hidden/Clouds"
 
                 // Add clouds to background
                 float3 backgroundCol = tex2D(_MainTex,i.uv);
-                float3 cloudCol = lightEnergy * _LightColor0;
+                float3 cloudCol = lightEnergy * sunColor.rgb;
                 float3 col = backgroundCol * transmittance + cloudCol;
                 return float4(col,0);
 

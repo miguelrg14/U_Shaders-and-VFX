@@ -134,6 +134,7 @@ GameObject:
   - component: {fileID: 245545870}
   - component: {fileID: 245545869}
   - component: {fileID: 245545868}
+  - component: {fileID: 990000020}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -200,7 +201,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 245545867}
   m_LocalRotation: {x: -0.2477026, y: -0.25610724, z: 0.068118304, w: -0.93188643}
-  m_LocalPosition: {x: -3.898262, y: 4.5095625, z: -3.6487107}
+  m_LocalPosition: {x: -8, y: 7, z: -10}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -332,6 +333,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   compute: {fileID: 7200000, guid: 9bba0c954e0a66f2c4c0b21ff07d7477, type: 3}
   drawShader: {fileID: 4800000, guid: e9013aa2ef7a73f0498cee56545afc56, type: 3}
+  resolution: 96
+  size: 12
 --- !u!4 &1774972536
 Transform:
   m_ObjectHideFlags: 0
@@ -392,6 +395,25 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   title: "60 · DrawProcedural (no mesh)"
-  description: "Geometry without a Mesh: a compute shader writes vertex positions into a ComputeBuffer, and Graphics.DrawProcedural draws N vertices with a shader that reads its position from the buffer using SV_VertexID."
-  controls: "N / B: next / previous demo · M: menu · H: hide this panel"
+  description: "Geometry without a Mesh: every frame a compute shader writes the vertices (position + normal) of an animated 96x96 wave grid into a ComputeBuffer, and Graphics.DrawProcedural draws them with a shader that fetches each vertex by SV_VertexID. Grid lines mark the generated cells."
+  controls: "Right mouse drag: orbit · Wheel: zoom · Middle mouse drag: pan\nInspector: ProceduralTest (resolution, size)\nN / B: next / previous demo · M: menu · H: hide this panel"
   showPanel: 1
+--- !u!114 &990000020
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 245545867}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3b2e85bb89a9fc24724cbe930fcf250e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  target: {x: 0, y: 0, z: 0}
+  rotateSpeed: 4
+  zoomSpeed: 2
+  panSpeed: 0.02
+  minDistance: 3
+  maxDistance: 60
+  autoOrbitSpeed: 6

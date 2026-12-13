@@ -602,6 +602,7 @@ GameObject:
   - component: {fileID: 704434216}
   - component: {fileID: 20238958120783734}
   - component: {fileID: 81750025753788878}
+  - component: {fileID: 990000020}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -617,7 +618,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1411132677217082}
   m_LocalRotation: {x: 0.03863369, y: 0.89705694, z: -0.08006019, w: 0.43288198}
-  m_LocalPosition: {x: -406.37286, y: 128.91, z: 180.61221}
+  m_LocalPosition: {x: -700, y: -420, z: -1150}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: []
   m_Father: {fileID: 0}
@@ -632,7 +633,7 @@ Camera:
   m_GameObject: {fileID: 1411132677217082}
   m_Enabled: 1
   serializedVersion: 2
-  m_ClearFlags: 4
+  m_ClearFlags: 1
   m_BackGroundColor: {r: 0.19215687, g: 0.3019608, b: 0.4745098, a: 0}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
@@ -720,5 +721,24 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   title: "53 · Volumetric clouds"
   description: "Clouds ray-marched inside a box as an image effect. Density comes from two tiling 3D noise textures (Worley-based shape + detail) baked by compute shaders, shaped by a 2D weather map and a height gradient. Lighting marches a second ray towards the sun (Beer's law) and uses a two-lobe Henyey-Greenstein phase function for the silver lining. Blue-noise ray offsets hide the banding. Tweak CloudMaster on the camera."
-  controls: "Inspector: CloudMaster (Main Camera), noise settings (Noise Generator)\nN / B: next / previous demo · M: menu · H: hide this panel"
+  controls: "Right mouse drag: orbit · Wheel: zoom · Middle mouse drag: pan\nInspector: CloudMaster (Main Camera), noise settings (Noise Generator)\nN / B: next / previous demo · M: menu · H: hide this panel"
   showPanel: 1
+--- !u!114 &990000020
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1411132677217082}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3b2e85bb89a9fc24724cbe930fcf250e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  target: {x: 0, y: -150, z: 109}
+  rotateSpeed: 4
+  zoomSpeed: 2
+  panSpeed: 0.02
+  minDistance: 50
+  maxDistance: 3000
+  autoOrbitSpeed: 0

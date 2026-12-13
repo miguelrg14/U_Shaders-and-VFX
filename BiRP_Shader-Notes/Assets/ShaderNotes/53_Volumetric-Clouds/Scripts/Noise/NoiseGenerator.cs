@@ -40,6 +40,7 @@ public class NoiseGenerator : MonoBehaviour {
     // Internal
     List<ComputeBuffer> buffersToRelease;
     bool updateNoise;
+    bool generateAll;
 
     [HideInInspector]
     public bool showSettingsEditor = true;
@@ -52,6 +53,12 @@ public class NoiseGenerator : MonoBehaviour {
         ValidateParamaters ();
         CreateTexture (ref shapeTexture, shapeResolution, shapeNoiseName);
         CreateTexture (ref detailTexture, detailResolution, detailNoiseName);
+
+        // No saved texture found: build every channel of both textures on the GPU
+        if (generateAll && noiseCompute) {
+            generateAll = false;
+            GenerateAllChannels ();
+        }
 
         if (updateNoise && noiseCompute) {
             var timer = System.Diagnostics.Stopwatch.StartNew ();
@@ -104,7 +111,27 @@ public class NoiseGenerator : MonoBehaviour {
         }
     }
 
-    public void Load (string saveName, RenderTexture target) {
+    // Runs the Worley kernels once per channel (shape RGBA + detail RGB), restoring the editor selection afterwards
+    void GenerateAllChannels () {
+        var prevType = activeTextureType;
+        var prevChannel = activeChannel;
+        foreach (CloudNoiseType type in System.Enum.GetValues (typeof (CloudNoiseType))) {
+            WorleyNoiseSettings[] settings = (type == CloudNoiseType.Shape) ? shapeSettings : detailSettings;
+            for (int i = 0; i < settings.Length && i < 4; i++) {
+                if (settings[i] == null) {
+                    continue;
+                }
+                activeTextureType = type;
+                activeChannel = (TextureChannel) i;
+                updateNoise = true;
+                UpdateNoise ();
+            }
+        }
+        activeTextureType = prevType;
+        activeChannel = prevChannel;
+    }
+
+    public bool Load (string saveName, RenderTexture target) {
         string sceneName = UnityEngine.SceneManagement.SceneManager.GetActiveScene ().name;
         saveName = sceneName + "_" + saveName;
         Texture3D savedTex = (Texture3D) Resources.Load (saveName);
@@ -113,7 +140,9 @@ public class NoiseGenerator : MonoBehaviour {
             copy.SetTexture (0, "renderTex", target);
             int numThreadGroups = Mathf.CeilToInt (savedTex.width / 8f);
             copy.Dispatch (0, numThreadGroups, numThreadGroups, numThreadGroups);
+            return true;
         }
+        return false;
     }
 
     public RenderTexture ActiveTexture {
@@ -205,7 +234,9 @@ public class NoiseGenerator : MonoBehaviour {
             texture.name = name;
 
             texture.Create ();
-            Load (name, texture);
+            if (!Load (name, texture)) {
+                generateAll = true;
+            }
         }
         texture.wrapMode = TextureWrapMode.Repeat;
         texture.filterMode = FilterMode.Bilinear;

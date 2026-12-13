@@ -4120,6 +4120,6 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   title: "56 · Ray tracing (path tracer)"
-  description: "A progressive path tracer in a compute shader. Meshes are converted to triangles and stored in a BVH, materials support diffuse, specular, emission and glass (refraction + Fresnel). Every frame adds one sample and the result is averaged over time, so the image converges from noisy to smooth while the camera stays still."
+  description: "A progressive path tracer in a compute shader. Meshes are converted to triangles and stored in a BVH, materials support diffuse, specular, emission and glass (refraction + Fresnel). Every frame adds one sample and the result is averaged over time, so the image converges from noisy to smooth (10-20 s) while the camera stays still. Play mode only."
   controls: "Space: reset accumulation\nInspector: RayComputeManager (Main Camera), RayTracingMaterial on each object\nN / B: next / previous demo · M: menu · H: hide this panel"
   showPanel: 1

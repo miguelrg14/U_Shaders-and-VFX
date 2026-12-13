@@ -8,6 +8,7 @@ public class CloudMaster : MonoBehaviour {
     [Header (headerDecoration + "Main" + headerDecoration)]
     public Shader shader;
     public Transform container;
+    public Light sun;
     public Vector3 cloudTestParams;
 
     [Header ("March settings" + headerDecoration)]
@@ -56,6 +57,10 @@ public class CloudMaster : MonoBehaviour {
     // Internal
     [HideInInspector]
     public Material material;
+
+    void OnEnable () {
+        GetComponent<Camera> ().depthTextureMode |= DepthTextureMode.Depth;
+    }
 
     void Awake () {
         var weatherMapGen = FindAnyObjectByType<WeatherMap> ();
@@ -123,6 +128,14 @@ public class CloudMaster : MonoBehaviour {
 
         // Set debug params
         SetDebugParams ();
+
+        if (sun == null) {
+            sun = RenderSettings.sun;
+        }
+        if (sun != null) {
+            material.SetVector ("sunDir", -sun.transform.forward);
+            material.SetColor ("sunColor", sun.color * sun.intensity);
+        }
 
         material.SetColor ("colA", colA);
         material.SetColor ("colB", colB);

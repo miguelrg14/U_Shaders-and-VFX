@@ -1,15 +1,52 @@
 #pragma kernel CSMain
 
-RWStructuredBuffer<float3> VertexBuffer;
+// One vertex = position + normal (stride 24 bytes, must match ProceduralTest.cs)
+struct Vertex
+{
+	float3 position;
+	float3 normal;
+};
 
-[numthreads(1,1,1)]
+RWStructuredBuffer<Vertex> VertexBuffer;
+uint resolution;
+float size;
+float time;
+
+float Height(float2 p)
+{
+	return sin(p.x * 0.8 + time * 1.5) * 0.4
+		 + sin((p.x + p.y) * 0.5 - time) * 0.3
+		 + cos(length(p) * 1.2 - time * 2.0) * 0.3;
+}
+
+float3 NormalAt(float2 p)
+{
+	// Central differences of the height function
+	const float e = 0.01;
+	float dx = Height(p + float2(e, 0)) - Height(p - float2(e, 0));
+	float dz = Height(p + float2(0, e)) - Height(p - float2(0, e));
+	return normalize(float3(-dx, 2 * e, -dz));
+}
+
+// One thread per grid cell: writes the 6 vertices (2 triangles) of that cell
+[numthreads(8,8,1)]
 void CSMain (uint3 id : SV_DispatchThreadID)
 {
-	VertexBuffer[0] = float3(1, 0, 0);
-	VertexBuffer[1] = float3(-1, 0, 0);
-	VertexBuffer[2] = float3(0, 0, 1);
+	if (id.x >= resolution || id.y >= resolution) return;
 
-	VertexBuffer[3] = float3(1, 0, 2);
-	VertexBuffer[4] = float3(-1, 0, 2);
-	VertexBuffer[5] = float3(0, 0, 3);
+	float cell = size / resolution;
+	float2 p0 = (float2(id.xy) - resolution * 0.5) * cell;
+	float2 corners[4] = { p0, p0 + float2(cell, 0), p0 + float2(cell, cell), p0 + float2(0, cell) };
+	// Clockwise seen from above (Unity front faces)
+	const uint order[6] = { 0, 2, 1, 0, 3, 2 };
+
+	uint baseIndex = (id.y * resolution + id.x) * 6;
+	for (uint i = 0; i < 6; i++)
+	{
+		float2 c = corners[order[i]];
+		Vertex v;
+		v.position = float3(c.x, Height(c), c.y);
+		v.normal = NormalAt(c);
+		VertexBuffer[baseIndex + i] = v;
+	}
 }
