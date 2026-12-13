@@ -17,3 +17,5 @@ Left column: original grayscale sprites.
 ## Implementation notes
 
 -
+- The grayscale textures are imported with Sprite Mode = Multiple: the scene references the sliced sprite (`S_*_Grayscale_0`), which does not exist in Single mode, so nothing was drawn.
+- `GradientMapper.cs`: "testing" applies the gradient through a MaterialPropertyBlock (per sprite, the material asset is not modified), the texture is reused instead of recreated every frame, and "Make Gradient Map" saves to a unique path in `Assets/GradientMaps`.

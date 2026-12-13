@@ -1,5 +1,3 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using System.IO;
 
@@ -7,86 +5,100 @@ using System.IO;
 using UnityEditor;
 #endif
 
+/// <summary>
+/// Bakes a Unity Gradient into a gradient-map texture. With "testing" on, the texture is
+/// rebuilt every frame and applied to this sprite only (MaterialPropertyBlock), so the
+/// gradient can be edited live without touching the shared material asset.
+/// </summary>
 [ExecuteInEditMode]
+[RequireComponent(typeof(SpriteRenderer))]
 public class GradientMapper : MonoBehaviour {
 
 	[Header("Gradient map parameters")]
 	public Vector2Int gradientMapDimensions = new Vector2Int(128, 32);
-	public Gradient gradient;
+	public Gradient gradient = new Gradient();
 
 	[Header("Enable testing")]
 	public bool testing = false;
-	
+
 	private SpriteRenderer spriteRenderer;
-	private Material material;
+	private MaterialPropertyBlock block;
 
 	[HideInInspector]
 	public Texture2D texture;
 
-	public static int totalMaps = 0;
-
 	private void OnEnable() {
 		spriteRenderer = GetComponent<SpriteRenderer>();
-		if (spriteRenderer == null) {
-			Debug.LogWarning("No sprite renderer on this game object! Removing GradientMapper");
-			DestroyImmediate(this);
-		} else {
-			material = spriteRenderer.sharedMaterial;
-		}
+		block = new MaterialPropertyBlock();
 	}
 
 	void Update () {
 		if (testing) {
-			texture = new Texture2D (gradientMapDimensions.x, gradientMapDimensions.y);
-			texture.wrapMode = TextureWrapMode.Clamp;
-			for (int x = 0; x < gradientMapDimensions.x; x++) {
-				Color color = gradient.Evaluate ((float) x / (float) gradientMapDimensions.x);
-				for (int y = 0; y < gradientMapDimensions.y; y++) {
-					texture.SetPixel (x, y, color);
-				}
-			}
-			texture.Apply ();
-			if (material.HasProperty ("_GradientMap")) {
-				material.SetTexture ("_GradientMap", texture);
-			}
+			BakeTexture();
+			spriteRenderer.GetPropertyBlock(block);
+			block.SetTexture("_GradientMap", texture);
+			spriteRenderer.SetPropertyBlock(block);
+		} else if (spriteRenderer != null && spriteRenderer.HasPropertyBlock()) {
+			// Back to the texture assigned in the material
+			spriteRenderer.SetPropertyBlock(null);
 		}
 	}
 
+	public void BakeTexture() {
+		int w = Mathf.Max(2, gradientMapDimensions.x);
+		int h = Mathf.Max(1, gradientMapDimensions.y);
+		// Reuse the texture: creating a new one every frame leaks memory
+		if (texture == null || texture.width != w || texture.height != h) {
+			DestroyTexture();
+			texture = new Texture2D(w, h, TextureFormat.RGBA32, false);
+			texture.wrapMode = TextureWrapMode.Clamp;
+			texture.hideFlags = HideFlags.DontSave;
+		}
+		for (int x = 0; x < w; x++) {
+			Color color = gradient.Evaluate((float) x / (w - 1));
+			for (int y = 0; y < h; y++) {
+				texture.SetPixel(x, y, color);
+			}
+		}
+		texture.Apply();
+	}
+
+	void OnDisable() {
+		if (spriteRenderer != null) {
+			spriteRenderer.SetPropertyBlock(null);
+		}
+		DestroyTexture();
+	}
+
+	void DestroyTexture() {
+		if (texture == null) return;
+		if (Application.isPlaying) Destroy(texture); else DestroyImmediate(texture);
+		texture = null;
+	}
 }
 
 #if UNITY_EDITOR
 [CustomEditor(typeof(GradientMapper))]
 public class GradientMapperEditor : Editor {
-	
-	 public override void OnInspectorGUI () {
+
+	const string folder = "Assets/GradientMaps";
+
+	public override void OnInspectorGUI () {
 		GradientMapper gradientMapper = target as GradientMapper;
 		DrawDefaultInspector();
 		if (gradientMapper.testing) {
-			EditorGUILayout.HelpBox("Testing is active.", MessageType.Warning, true);
+			EditorGUILayout.HelpBox("Testing is active: the gradient is applied live to this sprite.", MessageType.Warning, true);
 		}
 		if (GUILayout.Button("Make Gradient Map")) {
-			gradientMapper.testing = false;
-			if (!AssetDatabase.IsValidFolder ("Assets/GradientMaps")) {
-				AssetDatabase.CreateFolder ("Assets/", "GradientMaps");
-				AssetDatabase.SaveAssets ();
+			gradientMapper.BakeTexture();
+			if (!AssetDatabase.IsValidFolder(folder)) {
+				AssetDatabase.CreateFolder("Assets", "GradientMaps");
 			}
-			if (!Directory.Exists (Application.dataPath + "GradientMaps")) {
-				Directory.CreateDirectory (Application.dataPath + "/GradientMaps/");
-				GradientMapper.totalMaps = 0;
-			} else {
-				GradientMapper.totalMaps = Directory.GetFiles (Application.dataPath + "/GradientMaps/").Length;
-			}
-
-			byte[] bytes = gradientMapper.texture.EncodeToPNG ();
-			while (File.Exists (Application.dataPath + "/GradientMaps/gradient_map_" + GradientMapper.totalMaps.ToString () + ".png")) {
-				GradientMapper.totalMaps++;
-			}
-			File.WriteAllBytes (Application.dataPath + "/GradientMaps/gradient_map_" + GradientMapper.totalMaps.ToString () + ".png", bytes);
-			AssetDatabase.Refresh ();
-
-			Debug.Log ("Gradient map saved!");
+			string path = AssetDatabase.GenerateUniqueAssetPath(folder + "/gradient_map.png");
+			File.WriteAllBytes(path, gradientMapper.texture.EncodeToPNG());
+			AssetDatabase.ImportAsset(path);
+			Debug.Log("Gradient map saved to " + path);
 		}
 	}
 }
 #endif
-

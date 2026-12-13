@@ -22,3 +22,5 @@ A / D or arrow keys: move the camera (it drifts on its own when idle)
 - `2DFogSpriteShader.shader`: `mul(UNITY_MATRIX_MVP, v)` replaced by `UnityObjectToClipPos(v)` (the same upgrade Unity applies automatically on import).
 - `ParallaxingScript.cs`: Added the missing `using UnityEngine;` (the code did not compile on its own).
 - `SkyColorManager.cs`: Added the missing `using UnityEngine;` (the code did not compile on its own).
+- The layer textures are imported with Sprite Mode = Multiple: the scene references the sliced sprite (`S_LayerN_0`), which does not exist in Single mode, so the layers were invisible.
+- `2DFogSpriteShader.shader`: transparent queue, `Cull Off` and `ZWrite Off`, like the default sprite shader.

@@ -52,6 +52,7 @@ Material:
     - _Tessellation: 16
     - _OffsetAmount: 0.6
     - _MinOffset: 0.2
+    - _NoiseLod: 3
     - _ShoreIntersectionThreshold: 2
     - _TransparencyIntersectionThresholdMin: 1
     - _TransparencyIntersectionThresholdMax: 2.5

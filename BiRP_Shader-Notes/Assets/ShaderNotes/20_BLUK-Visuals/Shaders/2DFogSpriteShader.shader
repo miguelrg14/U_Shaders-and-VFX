@@ -12,6 +12,9 @@ Shader "Custom/2DFogSpriteShader"
   
      SubShader
      {
+         Tags { "Queue"="Transparent" "IgnoreProjector"="True" "RenderType"="Transparent" "PreviewType"="Plane" "CanUseSpriteAtlas"="True" }
+         Cull Off
+         ZWrite Off
          Blend SrcAlpha OneMinusSrcAlpha
   
          Pass

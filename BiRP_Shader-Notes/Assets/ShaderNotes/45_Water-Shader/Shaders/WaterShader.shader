@@ -23,6 +23,7 @@ Shader "Custom/WaterShader"
         _NoiseBProperties("Properties B (speedX, speedY, contrast, contribution)", Vector) = (0,0,1,1)
         _OffsetAmount("Offset amount", Range(0.0, 1.0)) = 1.0
         _MinOffset("Min offset", Range(0.0, 1.0)) = 0.2
+        _NoiseLod("Noise mip level (smooths the waves)", Range(0.0, 6.0)) = 3.0
  
  
         [Header(Displacement)]
@@ -77,6 +78,7 @@ Shader "Custom/WaterShader"
         float4 _NoiseBProperties;
         float _OffsetAmount;
         float _MinOffset;
+        float _NoiseLod;
          
         float4 _DisplacementProperties;
         sampler2D _DisplacementGuide;
@@ -107,13 +109,14 @@ Shader "Custom/WaterShader"
         }
  
         float sampleNoiseTexture(float2 pos, sampler2D noise, float4 props, float2 scale, float2 displ) {
-            float value = tex2Dlod(noise, float4(pos * scale + displ + _Time.y * props.xy, 0.0, 0.0));
+            // Higher mip = low-pass filtered noise: vertices are much sparser than texels, mip 0 gives spikes
+            float value = tex2Dlod(noise, float4(pos * scale + displ + _Time.y * props.xy, 0.0, _NoiseLod));
             value = (saturate(lerp(0.5, value, props.z)) * 2.0 - 1.0) * props.w;
             return value;
         }
  
         float noiseOffset(float2 pos) {
-            float2 displ = tex2Dlod(_DisplacementGuide, float4(pos * _DisplacementGuide_ST.xy + _Time.y * _DisplacementProperties.xy, 0.0, 0.0)).xy;
+            float2 displ = tex2Dlod(_DisplacementGuide, float4(pos * _DisplacementGuide_ST.xy + _Time.y * _DisplacementProperties.xy, 0.0, _NoiseLod)).xy;
             displ = ((displ * 2.0) - 1.0) * _DisplacementProperties.z;
             float noiseA = sampleNoiseTexture(pos, _NoiseTextureA, _NoiseAProperties, _NoiseTextureA_ST.xy, displ);
             float noiseB = sampleNoiseTexture(pos, _NoiseTextureB, _NoiseBProperties, _NoiseTextureB_ST.xy, displ);
