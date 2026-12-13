@@ -288,7 +288,8 @@ MonoBehaviour:
   redB: 1
   greenB: 0
   blueB: 0
-  powerIncreaseSpeed: 0
+  powerIncreaseSpeed: 0.2
+  powerRange: {x: 4, y: 12}
 --- !u!1 &1194825854
 GameObject:
   m_ObjectHideFlags: 0
@@ -407,7 +408,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   title: "55 · Ray marching a fractal (Mandelbulb)"
-  description: "The Mandelbulb distance estimator ray-marched in a compute shader. Colour mixes the normal-based lighting with the escape iteration count, and the number of marching steps darkens creases (cheap ambient occlusion). In Play mode the power ping-pongs between 1.5 and 12, so the shape keeps morphing."
+  description: "The Mandelbulb distance estimator ray-marched in a compute shader. Colour mixes the normal-based lighting with the escape iteration count, and the number of marching steps darkens creases (cheap ambient occlusion). In Play mode the power ping-pongs slowly between 4 and 12 (starting at 9.4), so the shape keeps morphing."
   controls: "Right mouse drag: orbit · Wheel: zoom · Middle mouse drag: pan\nInspector: FractalMaster (Main Camera)\nN / B: next / previous demo · M: menu · H: hide this panel"
   showPanel: 1
 --- !u!114 &990000020
