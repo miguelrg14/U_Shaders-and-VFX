@@ -31,12 +31,13 @@ Material:
     m_Floats:
     - _ChromAberrAmountX: 0.03
     - _ChromAberrAmountY: 0
-    - _RightStripesAmount: 40
-    - _RightStripesFill: 0.75
+    - _GlitchEffect: 0
     - _LeftStripesAmount: 30
     - _LeftStripesFill: 0.7
+    - _RightStripesAmount: 40
+    - _RightStripesFill: 0.75
     - _WavyDisplFreq: 80
-    - _GlitchEffect: 0
     m_Colors:
     - _DisplacementAmount: {r: 0.04, g: 0, b: 0.01, a: 0}
   m_BuildTextureStacks: []
+  m_AllowLocking: 1

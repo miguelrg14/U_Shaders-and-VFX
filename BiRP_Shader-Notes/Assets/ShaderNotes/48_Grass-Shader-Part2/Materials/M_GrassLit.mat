@@ -38,21 +38,22 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _TessellationUniform: 6
-    - _WindStrength: 0.25
-    - _WindSpeed: 0.05
-    - _GrassHeight: 0.55
-    - _PositionRandomness: 0.12
-    - _GrassWidth: 0.04
     - _GrassBlades: 4
-    - _MinimunGrassBlades: 1
-    - _MaxCameraDistance: 20
-    - _IsLit: 1
-    - _RimPower: 2
+    - _GrassHeight: 0.55
     - _GrassTrampleOffsetAmount: 0.6
+    - _GrassWidth: 0.04
+    - _IsLit: 1
+    - _MaxCameraDistance: 20
+    - _MinimunGrassBlades: 1
+    - _PositionRandomness: 0.12
+    - _RimPower: 2
+    - _TessellationUniform: 6
+    - _WindSpeed: 0.05
+    - _WindStrength: 0.25
     m_Colors:
     - _Color: {r: 1, g: 1, b: 1, a: 1}
-    - _WindColor: {r: 0.4, g: 0.4, b: 0.15, a: 1}
+    - _GrassTrample: {r: 1.5256178, g: 0.4, b: 1.1986998, a: 1.2}
     - _TranslucentColor: {r: 0.8, g: 1, b: 0.3, a: 1}
-    - _GrassTrample: {r: 0, g: 0, b: 0, a: 1}
+    - _WindColor: {r: 0.4, g: 0.4, b: 0.15, a: 1}
   m_BuildTextureStacks: []
+  m_AllowLocking: 1

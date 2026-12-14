@@ -29,10 +29,11 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _Samples: 16
-    - _EffectAmount: 0.3
     - _CenterX: 0.5
     - _CenterY: 0.5
+    - _EffectAmount: 0.3
     - _Radius: 0.5
+    - _Samples: 16
     m_Colors: []
   m_BuildTextureStacks: []
+  m_AllowLocking: 1

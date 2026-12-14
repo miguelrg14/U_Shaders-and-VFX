@@ -29,12 +29,13 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _Radius: 0.35
     - _CenterX: 0.5
     - _CenterY: 0.5
-    - _SizeX: 1.777
-    - _SizeY: 1
     - _Hardness: 1.6
     - _Invert: -1
+    - _Radius: 0.35
+    - _SizeX: 1.777
+    - _SizeY: 1
     m_Colors: []
   m_BuildTextureStacks: []
+  m_AllowLocking: 1

@@ -23,34 +23,35 @@ Material:
   m_SavedProperties:
     serializedVersion: 3
     m_TexEnvs:
-    - _Stars:
-        m_Texture: {fileID: 2800000, guid: dc72d1215335b5701eafaed32f7577b3, type: 3}
-        m_Scale: {x: 3, y: 3}
-        m_Offset: {x: 0, y: 0}
     - _CloudsTexture:
         m_Texture: {fileID: 2800000, guid: a8171f430d0858f0bd18fee8a6826efd, type: 3}
         m_Scale: {x: 2, y: 2}
         m_Offset: {x: 0, y: 0}
+    - _Stars:
+        m_Texture: {fileID: 2800000, guid: dc72d1215335b5701eafaed32f7577b3, type: 3}
+        m_Scale: {x: 3, y: 3}
+        m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _MiddleSmoothness: 0.8
-    - _MiddleOffset: 0
-    - _TopSmoothness: 0.6
-    - _TopOffset: 0
-    - _SunSize: 0.05
-    - _MoonSize: 0.07
-    - _MoonPhase: 0.3
-    - _StarsIntensity: 3
-    - _CloudsThreshold: -0.15
     - _CloudsSmoothness: 0.15
-    - _SunCloudIntensity: 0.5
+    - _CloudsThreshold: -0.15
+    - _MiddleOffset: 0
+    - _MiddleSmoothness: 0.8
+    - _MoonPhase: 0.3
+    - _MoonSize: 0.07
     - _PanningSpeedX: 0.004
     - _PanningSpeedY: 0
+    - _StarsIntensity: 3
+    - _SunCloudIntensity: 0.5
+    - _SunSize: 0.05
+    - _TopOffset: 0
+    - _TopSmoothness: 0.6
     m_Colors:
-    - _ColorTop: {r: 0.2, g: 0.45, b: 0.85, a: 1}
-    - _ColorMiddle: {r: 0.6, g: 0.8, b: 1, a: 1}
-    - _ColorBottom: {r: 0.35, g: 0.35, b: 0.4, a: 1}
-    - _SunColor: {r: 3, g: 2.6, b: 2, a: 1}
+    - _CloudsColor: {r: 0.8871575, g: 0.6296394, b: 0.51017326, a: 0.84336156}
+    - _ColorBottom: {r: 0.26282835, g: 0.17610395, b: 0.17743151, a: 1}
+    - _ColorMiddle: {r: 0.28109738, g: 0.1608425, b: 0.25504428, a: 1}
+    - _ColorTop: {r: 0.12243895, g: 0.10722833, b: 0.23764957, a: 1}
     - _MoonColor: {r: 1.5, g: 1.5, b: 1.6, a: 1}
-    - _CloudsColor: {r: 1, g: 1, b: 1, a: 0.9}
+    - _SunColor: {r: 0, g: 0, b: 0, a: 1}
   m_BuildTextureStacks: []
+  m_AllowLocking: 1

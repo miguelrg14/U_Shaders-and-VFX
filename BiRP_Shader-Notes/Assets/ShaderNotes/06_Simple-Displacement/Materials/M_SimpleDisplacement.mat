@@ -23,12 +23,12 @@ Material:
   m_SavedProperties:
     serializedVersion: 3
     m_TexEnvs:
-    - _MainTex:
-        m_Texture: {fileID: 0}
-        m_Scale: {x: 1, y: 1}
-        m_Offset: {x: 0, y: 0}
     - _DisplacementMask:
         m_Texture: {fileID: 2800000, guid: 4ecf5a87b605ac3f596e4cbc07bf07d7, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MainTex:
+        m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
@@ -36,3 +36,4 @@ Material:
     - _DisplacementAmount: 0.03
     m_Colors: []
   m_BuildTextureStacks: []
+  m_AllowLocking: 1
