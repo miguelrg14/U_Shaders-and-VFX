@@ -107,7 +107,7 @@ public class RayComputeManager : MonoBehaviour
 	void InitFrame()
 	{
 		InitTexturesAndBuffers();
-		models = FindObjectsByType<Model>(FindObjectsInactive.Exclude, FindObjectsSortMode.InstanceID);
+		models = FindObjectsByType<Model>(FindObjectsInactive.Exclude);
 
 		InitBVH();
 		UpdateModels();

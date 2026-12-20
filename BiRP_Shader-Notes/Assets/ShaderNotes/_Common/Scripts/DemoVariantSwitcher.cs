@@ -59,12 +59,55 @@ namespace ShaderStudy
         private void OnGUI()
         {
             if (variants.Length == 0) return;
-            float scale = Mathf.Max(1f, Screen.height / 1080f);
-            GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
-            string label = current < variants.Length ? variants[current].label : "None (effect off)";
-            var style = new GUIStyle(GUI.skin.box) { fontSize = 14, alignment = TextAnchor.MiddleLeft, richText = true };
-            float h = Screen.height / scale;
-            GUI.Box(new Rect(10, h - 44, 520, 34), "  <b>" + label + "</b>   (Tab / 1-" + Mathf.Min(9, variants.Length) + (allowNone ? " / 0 = off" : "") + ")", style);
+            Vector2 screen = DemoUI.BeginScaled();
+
+            // Chips for every variant (+ "Off"), flowing into rows, bottom left next to the navigation bar
+            int total = variants.Length + (allowNone ? 1 : 0);
+            var labels = new GUIContent[total];
+            for (int i = 0; i < total; i++)
+            {
+                string key = i < variants.Length ? (i < 9 ? (i + 1).ToString() : "") : "0";
+                string name = i < variants.Length ? variants[i].label : "Off";
+                labels[i] = new GUIContent(key.Length > 0 ? "<color=" + DemoUI.MutedHex + ">" + key + "</color>  " + name : name);
+            }
+
+            const float margin = 14f, gap = 6f, chipH = 30f;
+            var pad = DemoUI.PanelStyle.padding;
+            float maxInner = Mathf.Max(200f, screen.x - 344f - margin * 3f - pad.horizontal);
+            var widths = new float[total];
+            float rowW = 0f, innerW = 0f;
+            int rows = 1;
+            for (int i = 0; i < total; i++)
+            {
+                // Measured with the bold "on" style so a chip keeps its size when selected
+                widths[i] = DemoUI.ChipOnStyle.CalcSize(labels[i]).x;
+                if (rowW > 0f && rowW + gap + widths[i] > maxInner) { rows++; rowW = 0f; }
+                rowW += (rowW > 0f ? gap : 0f) + widths[i];
+                innerW = Mathf.Max(innerW, rowW);
+            }
+
+            const string hint = "Tab next variant";
+            innerW = Mathf.Max(innerW, 180f);
+            float height = pad.vertical + 20f + rows * (chipH + gap) - gap;
+            Rect panel = new Rect(margin, screen.y - height - margin, innerW + pad.horizontal, height);
+            DemoInfo.BottomLeftReserved = height + margin;
+            GUI.Box(panel, GUIContent.none, DemoUI.PanelStyle);
+            GUI.Label(new Rect(panel.x + pad.left, panel.y + pad.top - 2f, 120f, 16f), "EFFECT VARIANT", DemoUI.Caption);
+            GUI.Label(new Rect(panel.x + pad.left, panel.y + pad.top - 2f, innerW, 16f), hint, new GUIStyle(DemoUI.Small) { alignment = TextAnchor.UpperRight });
+
+            float x = 0f, y = panel.y + pad.top + 20f;
+            for (int i = 0; i < total; i++)
+            {
+                if (x > 0f && x + widths[i] > innerW + 0.5f) { x = 0f; y += chipH + gap; }
+                bool on = i == current;
+                if (GUI.Button(new Rect(panel.x + pad.left + x, y, widths[i], chipH), labels[i], on ? DemoUI.ChipOnStyle : DemoUI.ChipStyle) && !on)
+                {
+                    current = i;
+                    Apply();
+                }
+                x += widths[i] + gap;
+            }
         }
+
     }
 }

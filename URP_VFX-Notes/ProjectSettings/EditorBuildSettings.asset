@@ -6,6 +6,6 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: URP_VFX-Notes/Assets/VFXNotes/_Common/Scenes/00_Menu.unity
+    path: Assets/VFXNotes/_Common/Scenes/00_Menu.unity
     guid: 278ae04e84f67a61b2165ffc0697feeb
   m_configObjects: {}

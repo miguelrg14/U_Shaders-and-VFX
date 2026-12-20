@@ -39,7 +39,7 @@ public class Master : MonoBehaviour {
     }
 
     void CreateScene () {
-        List<Shape> allShapes = new List<Shape> (FindObjectsByType<Shape> (FindObjectsSortMode.None));
+        List<Shape> allShapes = new List<Shape> (FindObjectsByType<Shape> ());
         allShapes.Sort ((a, b) => a.operation.CompareTo (b.operation));
 
         List<Shape> orderedShapes = new List<Shape> ();

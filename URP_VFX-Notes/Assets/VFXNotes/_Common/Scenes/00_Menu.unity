@@ -191,7 +191,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   title: "VFX notes"
   subtitle: "Real-time VFX made with Unity's VFX Graph (URP). Pick an effect; inside an effect press M to come back here."
-  columns: 3
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

@@ -5,6 +5,8 @@ one folder and one demo scene per topic.
 
 - Open `Assets/ShaderNotes/_Common/Scenes/00_Menu.unity` and press Play to browse all demos, or open any
   `NN_*/NN_*.unity` directly. Inside a demo: **N / B** next / previous, **M** menu, **H** hide the info panel.
+- Menu: type to filter, Enter opens the first match. Card thumbnails are `_Common/Resources/MenuThumbs/<scene name>.jpg`
+  (384x216 captures of each scene with the panels hidden); a scene without one just shows an empty frame.
 - Each folder has a `README.md` with notes, the files and implementation notes.
 - Third-party licence notice: `LICENSE_ThirdParty.txt`.
 

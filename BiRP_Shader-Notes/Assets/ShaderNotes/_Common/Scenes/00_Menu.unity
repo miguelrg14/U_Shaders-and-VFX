@@ -191,7 +191,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   title: "Shaders & VFX study"
   subtitle: "Personal shader notes and experiments (Built-in Render Pipeline), one demo scene per topic. Pick a demo; inside a demo press M to come back here."
-  columns: 3
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

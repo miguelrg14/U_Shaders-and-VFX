@@ -38,7 +38,7 @@ namespace VFXNotes
 
         private static VisualEffect[] Effects()
         {
-            return FindObjectsByType<VisualEffect>(FindObjectsSortMode.None);
+            return FindObjectsByType<VisualEffect>();
         }
     }
 }
