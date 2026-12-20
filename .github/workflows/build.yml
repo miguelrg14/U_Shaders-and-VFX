@@ -23,6 +23,10 @@ concurrency:
 env:
   BUILD_NAME: ShaderNotes
   WEB_PROJECT: BiRP_Shader-Notes
+  # GameCI picks Docker images with the "-3" suffix, but 6000.7 editors only have "-4" images
+  # (without them Docker stops with exit code 125), so every Unity step names its image.
+  # Keep this in step with the ProjectVersion.txt of both projects.
+  UNITY_IMAGE: unityci/editor:ubuntu-6000.7.0f1
 
 jobs:
   webgl:
@@ -30,6 +34,26 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
+      # The Unity Docker image needs more disk than the runner has free.
+      - uses: jlumbroso/free-disk-space@v1.3.1
+        with:
+          tool-cache: false
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: false
+
+      # Linking the web player (IL2CPP + Emscripten) can exceed the runner's RAM (exit code 137).
+      - name: Add swap space
+        run: |
+          sudo swapoff -a
+          sudo rm -f /mnt/swapfile
+          sudo fallocate -l 12G /mnt/swapfile
+          sudo chmod 600 /mnt/swapfile
+          sudo mkswap /mnt/swapfile
+          sudo swapon /mnt/swapfile
+          free -h
+
       - uses: actions/checkout@v4
 
       - uses: actions/cache@v4
@@ -37,6 +61,22 @@ jobs:
           path: ${{ env.WEB_PROJECT }}/Library
           key: Library-WebGL-${{ hashFiles('BiRP_Shader-Notes/Assets/**', 'BiRP_Shader-Notes/Packages/**', 'BiRP_Shader-Notes/ProjectSettings/**') }}
           restore-keys: Library-WebGL-
+
+      # Without the Unity secrets the builder only fails with an exit code; name the missing ones instead.
+      - name: Check the Unity secrets
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          missing=""
+          for name in UNITY_LICENSE UNITY_EMAIL UNITY_PASSWORD; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error title=Missing Unity secrets::Add$missing in Settings > Secrets and variables > Actions"
+            exit 1
+          fi
 
       - uses: game-ci/unity-builder@v4
         env:
@@ -46,6 +86,7 @@ jobs:
         with:
           projectPath: ${{ env.WEB_PROJECT }}
           targetPlatform: WebGL
+          customImage: ${{ env.UNITY_IMAGE }}-webgl-4
           buildName: ${{ env.BUILD_NAME }}
 
       - uses: actions/upload-pages-artifact@v3
@@ -55,6 +96,7 @@ jobs:
   deploy-pages:
     name: Deploy to GitHub Pages
     needs: webgl
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       pages: write
@@ -79,6 +121,15 @@ jobs:
           - project: URP_VFX-Notes
             name: VFXNotes
     steps:
+      # The Unity Docker image needs more disk than the runner has free.
+      - uses: jlumbroso/free-disk-space@v1.3.1
+        with:
+          tool-cache: false
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: false
+
       - uses: actions/checkout@v4
 
       - uses: actions/cache@v4
@@ -86,6 +137,22 @@ jobs:
           path: ${{ matrix.project }}/Library
           key: Library-Win64-${{ matrix.project }}-${{ hashFiles(format('{0}/Assets/**', matrix.project), format('{0}/Packages/**', matrix.project), format('{0}/ProjectSettings/**', matrix.project)) }}
           restore-keys: Library-Win64-${{ matrix.project }}-
+
+      # Without the Unity secrets the builder only fails with an exit code; name the missing ones instead.
+      - name: Check the Unity secrets
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          missing=""
+          for name in UNITY_LICENSE UNITY_EMAIL UNITY_PASSWORD; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error title=Missing Unity secrets::Add$missing in Settings > Secrets and variables > Actions"
+            exit 1
+          fi
 
       - uses: game-ci/unity-builder@v4
         env:
@@ -95,6 +162,7 @@ jobs:
         with:
           projectPath: ${{ matrix.project }}
           targetPlatform: StandaloneWindows64
+          customImage: ${{ env.UNITY_IMAGE }}-windows-mono-4
           buildName: ${{ matrix.name }}
           buildsPath: build/${{ matrix.name }}
 
