@@ -7,6 +7,8 @@ one folder and one demo scene per topic.
   `NN_*/NN_*.unity` directly. Inside a demo: **N / B** next / previous, **M** menu, **H** hide the info panel.
 - Menu: type to filter, Enter opens the first match. Card thumbnails are `_Common/Resources/MenuThumbs/<scene name>.jpg`
   (384x216 captures of each scene with the panels hidden); a scene without one just shows an empty frame.
+- Web build: scenes that need geometry, tessellation or compute shaders (`desktopOnlyPrefixes` in `DemoMenu.cs`) show
+  `_Common/Resources/DesktopCaptures/<scene name>.jpg` (1280x720 capture of the desktop build) instead of running.
 - Each folder has a `README.md` with notes, the files and implementation notes.
 - Third-party licence notice: `LICENSE_ThirdParty.txt`.
 

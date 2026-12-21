@@ -8,7 +8,8 @@ namespace ShaderStudy
     /// <summary>
     /// Main menu: every scene in the Build Settings (except this one, index 0) as a card in a grid.
     /// A card shows the thumbnail Resources/MenuThumbs/&lt;scene file name&gt; when there is one.
-    /// Type to filter, Enter opens the first match, Esc clears the filter, wheel / PageUp / PageDown scroll.
+    /// Type to filter, Enter opens the first match, Esc clears the filter.
+    /// Scroll with the wheel, PageUp / PageDown, the bar on the right or by dragging the grid.
     /// </summary>
     public class DemoMenu : MonoBehaviour
     {
@@ -31,18 +32,37 @@ namespace ShaderStudy
         private readonly List<Entry> visible = new List<Entry>();
         private string filter = "";
         private string appliedFilter = null;
-        private float scroll;
+        private float scroll;          // what is drawn
+        private float scrollTarget;    // what it eases to (wheel, keys, fling)
+        private float maxScroll;
+        private bool pressed;          // mouse went down on the grid, not a drag yet
+        private bool dragging;
+        private bool draggingBar;
+        private float grabOffset;
+        private float pressY, lastDragY, lastDragTime, dragSpeed;
         private float contentHeight;
         private bool focusSearch = true;
 
         private const float Gap = 16f;
         private const float MaxWidth = 1500f;
+        private const float WheelStep = 90f;
+        private const float DragThreshold = 8f;
 
 #if UNITY_WEBGL
         // WebGL has no geometry/tessellation shaders (45-48) and no compute shaders or
         // structured buffers (53-58, 60, 61): these demos only work in the desktop build.
         private static readonly string[] desktopOnlyPrefixes = { "45_", "46_", "47_", "48_", "53_", "54_", "55_", "56_", "57_", "58_", "60_", "61_" };
 #endif
+
+        /// <summary>True in a web build for the scenes that need features WebGL does not have.</summary>
+        public static bool IsDesktopOnly(string sceneName)
+        {
+#if UNITY_WEBGL
+            foreach (string prefix in desktopOnlyPrefixes)
+                if (sceneName.StartsWith(prefix)) return true;
+#endif
+            return false;
+        }
 
         private void Awake()
         {
@@ -57,10 +77,7 @@ namespace ShaderStudy
                     name = (split > 0 ? file.Substring(split + 1) : file).Replace('_', ' ').Replace('-', ' '),
                     thumbnail = Resources.Load<Texture2D>("MenuThumbs/" + file),
                 };
-#if UNITY_WEBGL
-                foreach (string prefix in desktopOnlyPrefixes)
-                    if (file.StartsWith(prefix)) e.desktopOnly = true;
-#endif
+                e.desktopOnly = IsDesktopOnly(file);
                 e.search = (e.number + " " + e.name).ToLowerInvariant();
                 entries.Add(e);
             }
@@ -79,7 +96,7 @@ namespace ShaderStudy
                     if (!e.search.Contains(w)) { match = false; break; }
                 if (match) visible.Add(e);
             }
-            scroll = 0f;
+            scroll = scrollTarget = 0f;
         }
 
         private void OnGUI()
@@ -109,7 +126,7 @@ namespace ShaderStudy
             GUI.SetNextControlName("search");
             filter = GUI.TextField(searchRect, filter, 60, DemoUI.FieldStyle);
             if (string.IsNullOrEmpty(filter))
-                GUI.Label(new Rect(searchRect.x + 13, searchRect.y + 10, searchRect.width, 20), "Search demos…", DemoUI.Small);
+                GUI.Label(new Rect(searchRect.x + 13, searchRect.y + 10, searchRect.width, 20), "Search demos...", DemoUI.Small);
             if (focusSearch && Event.current.type == EventType.Repaint) { GUI.FocusControl("search"); focusSearch = false; }
             RefreshFilter();
 
@@ -131,12 +148,10 @@ namespace ShaderStudy
             int rows = Mathf.CeilToInt(visible.Count / (float) columns);
             contentHeight = Gap + rows * (cardH + Gap);
 
-            if (Event.current.type == EventType.ScrollWheel && view.Contains(Event.current.mousePosition))
-            {
-                scroll += Event.current.delta.y * 30f;
-                Event.current.Use();
-            }
-            scroll = Mathf.Clamp(scroll, 0f, Mathf.Max(0f, contentHeight - view.height));
+            maxScroll = Mathf.Max(0f, contentHeight - view.height);
+            Rect track = new Rect(view.xMax, view.y, 24f, view.height);
+            float barH = maxScroll > 0f ? Mathf.Max(48f, view.height * view.height / contentHeight) : view.height;
+            HandleScroll(view, track, barH);
 
             GUI.BeginGroup(view);
             for (int i = 0; i < visible.Count; i++)
@@ -153,17 +168,114 @@ namespace ShaderStudy
             }
             GUI.EndGroup();
 
-            // Thin scroll indicator
-            if (contentHeight > view.height)
+            if (maxScroll > 0f)
             {
-                float barH = Mathf.Max(40f, view.height * view.height / contentHeight);
-                float barY = view.y + (view.height - barH) * (scroll / (contentHeight - view.height));
-                DemoUI.DrawRect(new Rect(view.xMax + 4f, barY, 4f, barH), new Color(1f, 1f, 1f, 0.18f));
+                bool hot = draggingBar || (!dragging && track.Contains(Event.current.mousePosition));
+                float barW = hot ? 12f : 8f;
+                float barX = track.center.x - barW * 0.5f;
+                float barY = track.y + (track.height - barH) * (scroll / maxScroll);
+                DrawBar(new Rect(barX, track.y, barW, track.height), new Color(1f, 1f, 1f, 0.05f));
+                DrawBar(new Rect(barX, barY, barW, barH), draggingBar ? DemoUI.Accent : new Color(1f, 1f, 1f, hot ? 0.45f : 0.25f));
             }
 
             GUI.Label(new Rect(left, screen.y - footer + 8f, width, 20),
-                "Click a demo  ·  type to filter, Enter opens the first match  ·  inside a demo: N / B next / previous, M menu, H hide the panel",
+                "Click a demo  ·  drag or wheel to scroll  ·  type to filter, Enter opens the first match  ·  inside a demo: N / B next / previous, M menu, H hide the panel",
                 new GUIStyle(DemoUI.Small) { alignment = TextAnchor.MiddleCenter, wordWrap = false });
+        }
+
+        private static void DrawBar(Rect r, Color color)
+        {
+            GUI.DrawTexture(r, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f, color, 0f, r.width * 0.5f);
+        }
+
+        /// <summary>Wheel, scroll bar and grid dragging. Runs before the cards so a drag can cancel their click.</summary>
+        private void HandleScroll(Rect view, Rect track, float barH)
+        {
+            Event ev = Event.current;
+            int id = GUIUtility.GetControlID(FocusType.Passive);
+            float travel = Mathf.Max(1f, track.height - barH);
+
+            switch (ev.rawType)
+            {
+                case EventType.ScrollWheel:
+                    if (!view.Contains(ev.mousePosition) && !track.Contains(ev.mousePosition)) break;
+                    scrollTarget += ev.delta.y * WheelStep;
+                    ev.Use();
+                    break;
+
+                case EventType.MouseDown:
+                    if (ev.button != 0 || maxScroll <= 0f) break;
+                    if (track.Contains(ev.mousePosition))
+                    {
+                        // On the bar: keep the grab point. On the track: centre the bar on the pointer.
+                        float barY = track.y + travel * (scroll / maxScroll);
+                        bool onBar = ev.mousePosition.y >= barY && ev.mousePosition.y <= barY + barH;
+                        grabOffset = onBar ? ev.mousePosition.y - barY : barH * 0.5f;
+                        draggingBar = true;
+                        GUIUtility.hotControl = id;
+                        MoveBar(ev.mousePosition.y, track.y, travel);
+                        ev.Use();
+                    }
+                    else if (view.Contains(ev.mousePosition))
+                    {
+                        // Not used: a press without movement is still a click on the card
+                        pressed = true;
+                        pressY = ev.mousePosition.y;
+                        scrollTarget = scroll;
+                    }
+                    break;
+
+                case EventType.MouseDrag:
+                    if (draggingBar)
+                    {
+                        MoveBar(ev.mousePosition.y, track.y, travel);
+                        ev.Use();
+                        break;
+                    }
+                    if (pressed && Mathf.Abs(ev.mousePosition.y - pressY) > DragThreshold)
+                    {
+                        pressed = false;
+                        dragging = true;
+                        dragSpeed = 0f;
+                        lastDragY = ev.mousePosition.y;
+                        lastDragTime = Time.unscaledTime;
+                        GUIUtility.hotControl = id;    // takes the press away from the card
+                    }
+                    if (dragging)
+                    {
+                        float move = lastDragY - ev.mousePosition.y;
+                        float dt = Time.unscaledTime - lastDragTime;
+                        if (dt > 0f)
+                        {
+                            dragSpeed = Mathf.Lerp(dragSpeed, move / dt, 0.5f);
+                            lastDragTime = Time.unscaledTime;
+                        }
+                        lastDragY = ev.mousePosition.y;
+                        scroll = scrollTarget = Mathf.Clamp(scroll + move, 0f, maxScroll);
+                        ev.Use();
+                    }
+                    break;
+
+                case EventType.MouseUp:
+                    pressed = false;
+                    if (!dragging && !draggingBar) break;
+                    // Fling, unless the pointer was held still before the release
+                    if (dragging && Time.unscaledTime - lastDragTime < 0.08f) scrollTarget = scroll + dragSpeed * 0.3f;
+                    dragging = draggingBar = false;
+                    GUIUtility.hotControl = 0;
+                    ev.Use();
+                    break;
+            }
+
+            scrollTarget = Mathf.Clamp(scrollTarget, 0f, maxScroll);
+            if (ev.type == EventType.Repaint)
+                scroll = Mathf.Lerp(scroll, scrollTarget, 1f - Mathf.Exp(-16f * Time.unscaledDeltaTime));
+            scroll = Mathf.Clamp(scroll, 0f, maxScroll);
+        }
+
+        private void MoveBar(float mouseY, float trackY, float travel)
+        {
+            scroll = scrollTarget = Mathf.Clamp01((mouseY - grabOffset - trackY) / travel) * maxScroll;
         }
 
         private void DrawCard(Rect r, Entry e, bool withThumb)
@@ -171,7 +283,7 @@ namespace ShaderStudy
             if (GUI.Button(r, GUIContent.none, DemoUI.CardStyle))
                 SceneManager.LoadScene(e.buildIndex);
 
-            bool hover = r.Contains(Event.current.mousePosition);
+            bool hover = !dragging && !draggingBar && r.Contains(Event.current.mousePosition);
             float textY = r.y + (r.height - 20f) * 0.5f;
             if (withThumb)
             {
@@ -218,11 +330,11 @@ namespace ShaderStudy
                     ev.Use();
                     break;
                 case KeyCode.PageDown:
-                    scroll += screenHeight * 0.6f;
+                    scrollTarget += screenHeight * 0.6f;
                     ev.Use();
                     break;
                 case KeyCode.PageUp:
-                    scroll -= screenHeight * 0.6f;
+                    scrollTarget -= screenHeight * 0.6f;
                     ev.Use();
                     break;
             }

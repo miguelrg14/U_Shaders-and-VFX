@@ -87,7 +87,7 @@ namespace ShaderStudy
             }
 
             const string hint = "Tab next variant";
-            innerW = Mathf.Max(innerW, 180f);
+            innerW = Mathf.Max(innerW, 230f);
             float height = pad.vertical + 20f + rows * (chipH + gap) - gap;
             Rect panel = new Rect(margin, screen.y - height - margin, innerW + pad.horizontal, height);
             DemoInfo.BottomLeftReserved = height + margin;

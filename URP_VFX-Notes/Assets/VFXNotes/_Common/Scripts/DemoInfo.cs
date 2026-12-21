@@ -9,7 +9,10 @@ namespace VFXNotes
     /// navigation between the demo scenes of the Build Settings at the bottom right.
     /// Keys: N / PageDown = next scene, B / PageUp = previous scene, M = menu, H = hide panel.
     /// "controls" is plain text: one line per row, items split by " · ", "Key: action" items are drawn as key + action.
+    /// In a web build, a scene that needs desktop features is switched off and its capture
+    /// Resources/DesktopCaptures/&lt;scene file name&gt; is shown instead.
     /// </summary>
+    [DefaultExecutionOrder(-1000)]
     public class DemoInfo : MonoBehaviour
     {
         public string title = "Demo";
@@ -20,6 +23,8 @@ namespace VFXNotes
         private Vector2 scroll;
         private List<KeyValuePair<string, string>> parsedControls;
         private string parsedFrom;
+        private bool desktopOnly;
+        private Texture2D capture;
 
         private const float PanelWidth = 400f;
         private const float Margin = 14f;
@@ -30,6 +35,16 @@ namespace VFXNotes
 
         /// <summary>Space a bottom-left panel (e.g. the variant switcher) takes; the info panel stays above it.</summary>
         public static float BottomLeftReserved;
+
+        // Runs before the other scripts of the scene, so in a desktop-only scene they never start
+        private void Awake()
+        {
+            desktopOnly = DemoMenu.IsDesktopOnly(gameObject.scene.name);
+            if (!desktopOnly) return;
+            capture = Resources.Load<Texture2D>("DesktopCaptures/" + gameObject.scene.name);
+            foreach (GameObject root in gameObject.scene.GetRootGameObjects())
+                if (root != transform.root.gameObject) root.SetActive(false);
+        }
 
         private void OnDisable()
         {
@@ -64,6 +79,7 @@ namespace VFXNotes
         private void OnGUI()
         {
             Vector2 screen = DemoUI.BeginScaled();
+            if (desktopOnly) DrawDesktopOnly(screen);
             DrawNavigation(screen);
 
             if (!showPanel)
@@ -83,7 +99,7 @@ namespace VFXNotes
             GUILayout.BeginHorizontal();
             GUILayout.Label(title, new GUIStyle(DemoUI.H2) { wordWrap = true }, GUILayout.Width(inner - 34));
             GUILayout.FlexibleSpace();
-            if (GUILayout.Button(new GUIContent("–", "Hide (H)"), DemoUI.ButtonStyle, GUILayout.Width(28), GUILayout.Height(26)))
+            if (GUILayout.Button(new GUIContent("-", "Hide (H)"), DemoUI.ButtonStyle, GUILayout.Width(28), GUILayout.Height(26)))
                 showPanel = false;
             GUILayout.EndHorizontal();
             GUILayout.Space(8);
@@ -120,12 +136,34 @@ namespace VFXNotes
             return Mathf.Max(24f, ActionStyle.CalcHeight(new GUIContent(c.Value), inner - KeyWidth(c.Key))) + 4f;
         }
 
+        private void DrawDesktopOnly(Vector2 screen)
+        {
+            Rect full = new Rect(0, 0, screen.x, screen.y);
+            DemoUI.DrawBackground(full);
+            if (capture != null) GUI.DrawTexture(full, capture, ScaleMode.ScaleAndCrop);
+
+            var pill = new GUIContent("DESKTOP ONLY");
+            var note = new GUIContent((capture != null ? "This is a capture of the desktop build. " : "") +
+                "The demo needs geometry, tessellation or compute shaders, which WebGL does not have.");
+            RectOffset pad = DemoUI.PanelStyle.padding;
+            Vector2 pillSize = DemoUI.PillStyle.CalcSize(pill);
+            float width = Mathf.Clamp(screen.x - 344f - Margin * 3f, 240f, PanelWidth);
+            float inner = width - pad.horizontal;
+            float noteHeight = DemoUI.Body.CalcHeight(note, inner);
+            float height = pad.vertical + pillSize.y + 8f + noteHeight;
+            Rect panel = new Rect(Margin, screen.y - height - Margin, width, height);
+            BottomLeftReserved = height + Margin;
+            GUI.Box(panel, GUIContent.none, DemoUI.PanelStyle);
+            GUI.Label(new Rect(panel.x + pad.left, panel.y + pad.top, pillSize.x, pillSize.y), pill, DemoUI.PillStyle);
+            GUI.Label(new Rect(panel.x + pad.left, panel.y + pad.top + pillSize.y + 8f, inner, noteHeight), note, DemoUI.Body);
+        }
+
         private void ParseControls()
         {
             if (parsedControls != null && parsedFrom == controls) return;
             parsedFrom = controls;
             parsedControls = new List<KeyValuePair<string, string>>();
-            if (string.IsNullOrEmpty(controls)) return;
+            if (desktopOnly || string.IsNullOrEmpty(controls)) return;
             foreach (string line in controls.Split('\n'))
             foreach (string raw in line.Split('·'))
             {
@@ -168,11 +206,11 @@ namespace VFXNotes
 
             float x = bar.x + pad, y = bar.y + pad, h = NavHeight - pad * 2;
             string m = "<color=" + DemoUI.MutedHex + ">";
-            if (GUI.Button(new Rect(x, y, buttonW, h), "‹  Prev " + m + "B</color>", DemoUI.ButtonStyle)) LoadRelative(-1);
+            if (GUI.Button(new Rect(x, y, buttonW, h), "Prev " + m + "B</color>", DemoUI.ButtonStyle)) LoadRelative(-1);
             x += buttonW + 4f;
             GUI.Label(new Rect(x, y, labelW, h), position, new GUIStyle(DemoUI.Small) { alignment = TextAnchor.MiddleCenter });
             x += labelW + 4f;
-            if (GUI.Button(new Rect(x, y, buttonW, h), "Next " + m + "N</color>  ›", DemoUI.ButtonStyle)) LoadRelative(+1);
+            if (GUI.Button(new Rect(x, y, buttonW, h), "Next " + m + "N</color>", DemoUI.ButtonStyle)) LoadRelative(+1);
             x += buttonW + 4f;
             if (GUI.Button(new Rect(x, y, menuW - 4f, h), "Menu " + m + "M</color>", DemoUI.ButtonStyle)) LoadMenu();
         }
