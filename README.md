@@ -126,6 +126,11 @@ Click a picture to open the notes of that demo.
 <td align="center" valign="top" width="25%"><a href="BiRP_Shader-Notes/Assets/ShaderNotes/63_Volumetric-Light/README.md"><img src="docs/screenshots/63_Volumetric-Light.jpg" alt="Volumetric light (sun shafts)"></a><br><sub><b>63</b> · Volumetric light (sun shafts)</sub></td>
 <td align="center" valign="top" width="25%"><a href="BiRP_Shader-Notes/Assets/ShaderNotes/64_Painterly-Filter/README.md"><img src="docs/screenshots/64_Painterly-Filter.jpg" alt="Painterly filter (Kuwahara)"></a><br><sub><b>64</b> · Painterly filter (Kuwahara)</sub></td>
 </tr>
+<tr>
+<td align="center" valign="top" width="25%"><a href="BiRP_Shader-Notes/Assets/ShaderNotes/65_Physically-Based/README.md"><img src="docs/screenshots/65_Physically-Based.jpg" alt="Physically based shading"></a><br><sub><b>65</b> · Physically based shading</sub></td>
+<td align="center" valign="top" width="25%"><a href="BiRP_Shader-Notes/Assets/ShaderNotes/66_Screen-Space-Reflections/README.md"><img src="docs/screenshots/66_Screen-Space-Reflections.jpg" alt="Screen-space reflections"></a><br><sub><b>66</b> · Screen-space reflections</sub></td>
+<td align="center" valign="top" width="25%"><a href="BiRP_Shader-Notes/Assets/ShaderNotes/67_Temporal-AA/README.md"><img src="docs/screenshots/67_Temporal-AA.jpg" alt="Temporal antialiasing"></a><br><sub><b>67</b> · Temporal antialiasing</sub></td>
+</tr>
 </table>
 
 ## VFX notes (`URP_VFX-Notes`)
