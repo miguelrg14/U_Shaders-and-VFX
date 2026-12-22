@@ -27,5 +27,6 @@ Tab / 1-9: switch effect variant · 0: effect off
 
 - Directions cannot be averaged as angles (179° and 1° are almost the same line), but the tensor can, so the blur is done before taking the angle out of it.
 - The sector weights are polynomials instead of a texture or `atan2`, following Kyprianidis's later paper.
-- About 113 samples for each pixel. It works on at most 720 rows: the brush hides the difference, and the cost stops growing with the screen.
+- About 113 samples for each pixel. It works on at most 720 rows (540 on the web): the brush hides the difference, and the cost stops growing with the screen.
+- Points are taken in opposite pairs: the weights of one are those of the other with the sectors turned half a circle, so they are worked out once for both.
 - Pictures without detail do not change much: the filter needs texture to turn into strokes. That is why the materials of this scene have noise.

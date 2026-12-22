@@ -33,8 +33,8 @@ namespace ShaderStudy
             if (shader == null) { Graphics.Blit(source, destination); return; }
             if (material == null) material = new Material(shader) { hideFlags = HideFlags.HideAndDontSave };
 
-            // At most 720 rows: the brush hides the difference, and the cost stops growing with the screen
-            int h = Mathf.Min(source.height, 720), w = Mathf.RoundToInt(source.width * (h / (float)source.height));
+            // At most 720 rows, 540 on the web: the brush hides the difference, and the cost stops growing with the screen
+            int h = Mathf.Min(source.height, Application.platform == RuntimePlatform.WebGLPlayer ? 540 : 720), w = Mathf.RoundToInt(source.width * (h / (float)source.height));
             material.SetFloat("_Radius", radius * h / 1080f);
             material.SetFloat("_Stretch", stretch);
             material.SetFloat("_Sharpness", sharpness);

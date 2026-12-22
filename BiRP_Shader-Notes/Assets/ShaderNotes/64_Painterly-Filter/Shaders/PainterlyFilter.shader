@@ -108,51 +108,65 @@ Shader "Hidden/ShaderStudy/PainterlyFilter"
             #pragma fragment frag
             #define RINGS 6
 
+            // How much a point counts in each sector, by polynomials instead of angles: 0, 2, 4, 6 and 1, 3, 5, 7
+            float4 Sectors(float2 v)
+            {
+                const float zeta = 0.33, eta = 3.9; // width of the sectors, and how they narrow away from the middle
+                float2 n = zeta - eta * v * v;
+                float4 w = max(0, float4(v.y + n.x, -v.x + n.y, -v.y + n.x, v.x + n.y));
+                return w * w;
+            }
+
+            float4 Calmest(float4 mean, float3 square)
+            {
+                float3 m = mean.rgb / max(mean.w, 1e-5);
+                float spread = dot(abs(square / max(mean.w, 1e-5) - m * m), 1);
+                float w = 1 / (1 + pow(1000 * spread, 0.5 * _Sharpness));
+                return float4(m * w, w);
+            }
+
+            // A colour into four sectors at once. Written out: arrays reached by index are slow on the web
+            #define ADD(COLOUR, SHARE, MEAN, SQUARE) \
+                MEAN##0 += float4(COLOUR, 1) * SHARE.x; MEAN##1 += float4(COLOUR, 1) * SHARE.y; \
+                MEAN##2 += float4(COLOUR, 1) * SHARE.z; MEAN##3 += float4(COLOUR, 1) * SHARE.w; \
+                SQUARE##0 += COLOUR * COLOUR * SHARE.x; SQUARE##1 += COLOUR * COLOUR * SHARE.y; \
+                SQUARE##2 += COLOUR * COLOUR * SHARE.z; SQUARE##3 += COLOUR * COLOUR * SHARE.w;
+
             fixed4 frag(v2f_img i) : SV_Target
             {
                 float3 edge = EdgeDirection(i.uv);
                 float longer = 1 + edge.z * _Stretch;
                 float2 along = edge.xy * _Radius * longer, across = float2(-edge.y, edge.x) * _Radius / longer;
 
-                float4 mean[8];
-                float3 square[8];
-                int k;
-                for (k = 0; k < 8; k++) { mean[k] = 0; square[k] = 0; }
+                // The pixel itself counts the same in all eight
+                float3 c = saturate(PIXEL(i.uv));
+                float4 a0 = float4(c, 1) / 8, a1 = a0, a2 = a0, a3 = a0, b0 = a0, b1 = a0, b2 = a0, b3 = a0;
+                float3 p0 = c * c / 8, p1 = p0, p2 = p0, p3 = p0, q0 = p0, q1 = p0, q2 = p0, q3 = p0;
 
-                const float zeta = 0.33, eta = 3.9; // width of the sectors, and how they narrow away from the middle
-                [loop] for (int y = -RINGS; y <= RINGS; y++)
+                // Half of the brush: the point opposite counts the same in the opposite sectors, so its weights are free
+                [loop] for (int y = 0; y <= RINGS; y++)
                     [loop] for (int x = -RINGS; x <= RINGS; x++)
                     {
                         float2 v = float2(x, y) / RINGS;
                         float far = dot(v, v);
-                        if (far > 1) continue;
-                        float3 c = saturate(PIXEL(i.uv + (along * v.x + across * v.y) * _Texel.xy));
-
-                        // Weight of the point in each sector, by polynomials instead of angles
-                        float w[8];
-                        float vx = zeta - eta * v.x * v.x, vy = zeta - eta * v.y * v.y, sum = 0;
-                        w[0] = max(0, v.y + vx); w[2] = max(0, -v.x + vy); w[4] = max(0, -v.y + vx); w[6] = max(0, v.x + vy);
-                        float2 d = 0.70710678 * float2(v.x - v.y, v.x + v.y);
-                        vx = zeta - eta * d.x * d.x; vy = zeta - eta * d.y * d.y;
-                        w[1] = max(0, d.y + vx); w[3] = max(0, -d.x + vy); w[5] = max(0, -d.y + vx); w[7] = max(0, d.x + vy);
-                        for (k = 0; k < 8; k++) { w[k] *= w[k]; sum += w[k]; }
-                        float fade = exp(-3.125 * far) / max(sum, 1e-5);
-                        for (k = 0; k < 8; k++)
-                        {
-                            float share = w[k] * fade;
-                            mean[k] += float4(c * share, share);
-                            square[k] += c * c * share;
-                        }
+                        if (far > 1 || (y == 0 && x <= 0)) continue;
+                        float2 reach = (along * v.x + across * v.y) * _Texel.xy;
+                        float4 even = Sectors(v), odd = Sectors(0.70710678 * float2(v.x - v.y, v.x + v.y));
+                        float fade = exp(-3.125 * far) / max(dot(even + odd, 1), 1e-5);
+                        even *= fade;
+                        odd *= fade;
+                        c = saturate(PIXEL(i.uv + reach));
+                        ADD(c, even, a, p)
+                        ADD(c, odd, b, q)
+                        c = saturate(PIXEL(i.uv - reach));
+                        even = even.zwxy;
+                        odd = odd.zwxy;
+                        ADD(c, even, a, p)
+                        ADD(c, odd, b, q)
                     }
 
-                float4 result = 0;
-                for (k = 0; k < 8; k++)
-                {
-                    float3 m = mean[k].rgb / max(mean[k].w, 1e-5);
-                    float spread = dot(abs(square[k] / max(mean[k].w, 1e-5) - m * m), 1);
-                    float w = 1 / (1 + pow(1000 * spread, 0.5 * _Sharpness));
-                    result += float4(m * w, w);
-                }
+                float4 result = Calmest(a0, p0) + Calmest(a1, p1) + Calmest(a2, p2) + Calmest(a3, p3)
+                              + Calmest(b0, q0) + Calmest(b1, q1) + Calmest(b2, q2) + Calmest(b3, q3);
                 return fixed4(result.rgb / max(result.w, 1e-9), 1);
             }
             ENDCG
