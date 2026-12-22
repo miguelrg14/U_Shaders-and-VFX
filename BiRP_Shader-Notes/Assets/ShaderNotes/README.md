@@ -75,3 +75,6 @@ one folder and one demo scene per topic.
 | 59 | [Billboard shader](59_Billboard-Shader/README.md) |
 | 60 | [DrawProcedural (no mesh)](60_Draw-Procedural/README.md) |
 | 61 | [Indirect GPU instancing](61_GPU-Instancing-Indirect/README.md) |
+| 62 | [Screen-space ambient occlusion](62_Ambient-Occlusion/README.md) |
+| 63 | [Volumetric light (sun shafts)](63_Volumetric-Light/README.md) |
+| 64 | [Painterly filter (Kuwahara)](64_Painterly-Filter/README.md) |

@@ -122,6 +122,9 @@ Click a picture to open the notes of that demo.
 </tr>
 <tr>
 <td align="center" valign="top" width="25%"><a href="BiRP_Shader-Notes/Assets/ShaderNotes/61_GPU-Instancing-Indirect/README.md"><img src="docs/screenshots/61_GPU-Instancing-Indirect.jpg" alt="Indirect GPU instancing"></a><br><sub><b>61</b> · Indirect GPU instancing</sub></td>
+<td align="center" valign="top" width="25%"><a href="BiRP_Shader-Notes/Assets/ShaderNotes/62_Ambient-Occlusion/README.md"><img src="docs/screenshots/62_Ambient-Occlusion.jpg" alt="Screen-space ambient occlusion"></a><br><sub><b>62</b> · Screen-space ambient occlusion</sub></td>
+<td align="center" valign="top" width="25%"><a href="BiRP_Shader-Notes/Assets/ShaderNotes/63_Volumetric-Light/README.md"><img src="docs/screenshots/63_Volumetric-Light.jpg" alt="Volumetric light (sun shafts)"></a><br><sub><b>63</b> · Volumetric light (sun shafts)</sub></td>
+<td align="center" valign="top" width="25%"><a href="BiRP_Shader-Notes/Assets/ShaderNotes/64_Painterly-Filter/README.md"><img src="docs/screenshots/64_Painterly-Filter.jpg" alt="Painterly filter (Kuwahara)"></a><br><sub><b>64</b> · Painterly filter (Kuwahara)</sub></td>
 </tr>
 </table>
 
