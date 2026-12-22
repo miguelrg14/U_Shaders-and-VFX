@@ -106,7 +106,7 @@ Shader "Hidden/ShaderStudy/PainterlyFilter"
             CGPROGRAM
             #pragma vertex vert_img
             #pragma fragment frag
-            #define RINGS 6
+            #define RINGS 5
 
             // How much a point counts in each sector, by polynomials instead of angles: 0, 2, 4, 6 and 1, 3, 5, 7
             float4 Sectors(float2 v)
@@ -143,26 +143,29 @@ Shader "Hidden/ShaderStudy/PainterlyFilter"
                 float4 a0 = float4(c, 1) / 8, a1 = a0, a2 = a0, a3 = a0, b0 = a0, b1 = a0, b2 = a0, b3 = a0;
                 float3 p0 = c * c / 8, p1 = p0, p2 = p0, p3 = p0, q0 = p0, q1 = p0, q2 = p0, q3 = p0;
 
-                // Half of the brush: the point opposite counts the same in the opposite sectors, so its weights are free
-                [loop] for (int y = 0; y <= RINGS; y++)
-                    [loop] for (int x = -RINGS; x <= RINGS; x++)
+                // Half of the brush: the point opposite counts the same in the opposite sectors, so its weights are free.
+                // Unrolled, the weights depend on nothing but the loop, so the compiler works them all out once
+                [unroll] for (int y = 0; y <= RINGS; y++)
+                    [unroll] for (int x = -RINGS; x <= RINGS; x++)
                     {
                         float2 v = float2(x, y) / RINGS;
                         float far = dot(v, v);
-                        if (far > 1 || (y == 0 && x <= 0)) continue;
-                        float2 reach = (along * v.x + across * v.y) * _Texel.xy;
-                        float4 even = Sectors(v), odd = Sectors(0.70710678 * float2(v.x - v.y, v.x + v.y));
-                        float fade = exp(-3.125 * far) / max(dot(even + odd, 1), 1e-5);
-                        even *= fade;
-                        odd *= fade;
-                        c = saturate(PIXEL(i.uv + reach));
-                        ADD(c, even, a, p)
-                        ADD(c, odd, b, q)
-                        c = saturate(PIXEL(i.uv - reach));
-                        even = even.zwxy;
-                        odd = odd.zwxy;
-                        ADD(c, even, a, p)
-                        ADD(c, odd, b, q)
+                        if (far <= 1 && (y > 0 || x > 0))
+                        {
+                            float2 reach = (along * v.x + across * v.y) * _Texel.xy;
+                            float4 even = Sectors(v), odd = Sectors(0.70710678 * float2(v.x - v.y, v.x + v.y));
+                            float fade = exp(-3.125 * far) / max(dot(even + odd, 1), 1e-5);
+                            even *= fade;
+                            odd *= fade;
+                            c = saturate(PIXEL(i.uv + reach));
+                            ADD(c, even, a, p)
+                            ADD(c, odd, b, q)
+                            c = saturate(PIXEL(i.uv - reach));
+                            even = even.zwxy;
+                            odd = odd.zwxy;
+                            ADD(c, even, a, p)
+                            ADD(c, odd, b, q)
+                        }
                     }
 
                 float4 result = Calmest(a0, p0) + Calmest(a1, p1) + Calmest(a2, p2) + Calmest(a3, p3)
