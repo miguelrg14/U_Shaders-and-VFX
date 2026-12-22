@@ -209,4 +209,13 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/ShaderNotes/67_Temporal-AA/67_Temporal-AA.unity
     guid: 746f6ccc7308e3646999958efc7c8936
+  - enabled: 1
+    path: Assets/ShaderNotes/68_Skin/68_Skin.unity
+    guid: 960dac53617853148a959008042d7e8c
+  - enabled: 1
+    path: Assets/ShaderNotes/69_Ocean/69_Ocean.unity
+    guid: 8b4d7aff7548dc845a2c90e41795877c
+  - enabled: 1
+    path: Assets/ShaderNotes/70_Hair/70_Hair.unity
+    guid: 10af2a603b411e64784b1e9adde8cc98
   m_configObjects: {}

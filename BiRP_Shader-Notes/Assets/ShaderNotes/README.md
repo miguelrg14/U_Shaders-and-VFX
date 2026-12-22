@@ -81,3 +81,6 @@ one folder and one demo scene per topic.
 | 65 | [Physically based shading](65_Physically-Based/README.md) |
 | 66 | [Screen-space reflections](66_Screen-Space-Reflections/README.md) |
 | 67 | [Temporal antialiasing](67_Temporal-AA/README.md) |
+| 68 | [Skin](68_Skin/README.md) |
+| 69 | [Ocean by Fourier transform](69_Ocean/README.md) |
+| 70 | [Hair](70_Hair/README.md) |

@@ -130,6 +130,11 @@ Click a picture to open the notes of that demo.
 <td align="center" valign="top" width="25%"><a href="BiRP_Shader-Notes/Assets/ShaderNotes/65_Physically-Based/README.md"><img src="docs/screenshots/65_Physically-Based.jpg" alt="Physically based shading"></a><br><sub><b>65</b> · Physically based shading</sub></td>
 <td align="center" valign="top" width="25%"><a href="BiRP_Shader-Notes/Assets/ShaderNotes/66_Screen-Space-Reflections/README.md"><img src="docs/screenshots/66_Screen-Space-Reflections.jpg" alt="Screen-space reflections"></a><br><sub><b>66</b> · Screen-space reflections</sub></td>
 <td align="center" valign="top" width="25%"><a href="BiRP_Shader-Notes/Assets/ShaderNotes/67_Temporal-AA/README.md"><img src="docs/screenshots/67_Temporal-AA.jpg" alt="Temporal antialiasing"></a><br><sub><b>67</b> · Temporal antialiasing</sub></td>
+<td align="center" valign="top" width="25%"><a href="BiRP_Shader-Notes/Assets/ShaderNotes/68_Skin/README.md"><img src="docs/screenshots/68_Skin.jpg" alt="Skin"></a><br><sub><b>68</b> · Skin</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="25%"><a href="BiRP_Shader-Notes/Assets/ShaderNotes/69_Ocean/README.md"><img src="docs/screenshots/69_Ocean.jpg" alt="Ocean by Fourier transform"></a><br><sub><b>69</b> · Ocean by Fourier transform</sub></td>
+<td align="center" valign="top" width="25%"><a href="BiRP_Shader-Notes/Assets/ShaderNotes/70_Hair/README.md"><img src="docs/screenshots/70_Hair.jpg" alt="Hair"></a><br><sub><b>70</b> · Hair</sub></td>
 </tr>
 </table>
 
