@@ -106,7 +106,12 @@ Shader "Hidden/ShaderStudy/PainterlyFilter"
             CGPROGRAM
             #pragma vertex vert_img
             #pragma fragment frag
+            // 80 samples, or 28 on the web: past some 40, integrated graphics run out of registers and cost jumps a hundredfold
+            #if defined(SHADER_API_GLES3)
+            #define RINGS 3
+            #else
             #define RINGS 5
+            #endif
 
             // How much a point counts in each sector, by polynomials instead of angles: 0, 2, 4, 6 and 1, 3, 5, 7
             float4 Sectors(float2 v)
