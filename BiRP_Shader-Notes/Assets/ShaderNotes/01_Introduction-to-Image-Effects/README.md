@@ -1,5 +1,7 @@
 # 01 · Introduction to image effects
 
+![Introduction to image effects](../../../../docs/screenshots/01_Introduction-to-Image-Effects.jpg)
+
 - **Demo scene:** `01_Introduction-to-Image-Effects.unity`
 
 ## Notes

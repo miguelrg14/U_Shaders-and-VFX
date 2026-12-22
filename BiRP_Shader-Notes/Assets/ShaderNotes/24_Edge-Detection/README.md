@@ -1,5 +1,7 @@
 # 24 · Edge detection image effect
 
+![Edge detection image effect](../../../../docs/screenshots/24_Edge-Detection.jpg)
+
 - **Demo scene:** `24_Edge-Detection.unity`
 
 ## Notes

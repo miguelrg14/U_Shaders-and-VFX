@@ -1,5 +1,7 @@
 # 34 · Surface shader: custom lighting override
 
+![Surface shader: custom lighting override](../../../../docs/screenshots/34_Surface-Shader-Lighting.jpg)
+
 - **Demo scene:** `34_Surface-Shader-Lighting.unity`
 
 ## Notes

@@ -1,5 +1,7 @@
 # 11 · Glitch image effect
 
+![Glitch image effect](../../../../docs/screenshots/11_Glitch-Image-Effect.jpg)
+
 - **Demo scene:** `11_Glitch-Image-Effect.unity`
 
 ## Notes

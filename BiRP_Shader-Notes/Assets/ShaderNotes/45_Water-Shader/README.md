@@ -1,5 +1,7 @@
 # 45 · Water shader
 
+![Water shader](../../../../docs/screenshots/45_Water-Shader.jpg)
+
 - **Demo scene:** `45_Water-Shader.unity`
 
 ## Notes

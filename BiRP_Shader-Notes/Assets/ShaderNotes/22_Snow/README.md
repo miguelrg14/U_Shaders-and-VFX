@@ -1,5 +1,7 @@
 # 22 · Snow shader
 
+![Snow shader](../../../../docs/screenshots/22_Snow.jpg)
+
 - **Demo scene:** `22_Snow.unity`
 
 ## Notes

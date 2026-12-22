@@ -1,5 +1,7 @@
 # 35 · LUT colour grading
 
+![LUT colour grading](../../../../docs/screenshots/35_LUT-Color-Grading.jpg)
+
 - **Demo scene:** `35_LUT-Color-Grading.unity`
 
 ## Notes

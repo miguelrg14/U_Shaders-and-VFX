@@ -1,5 +1,7 @@
 # 60 · DrawProcedural (no mesh)
 
+![DrawProcedural (no mesh)](../../../../docs/screenshots/60_Draw-Procedural.jpg)
+
 - **Demo scene:** `60_Draw-Procedural.unity`
 
 ## Notes

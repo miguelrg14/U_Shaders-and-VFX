@@ -1,5 +1,7 @@
 # 61 · Indirect GPU instancing
 
+![Indirect GPU instancing](../../../../docs/screenshots/61_GPU-Instancing-Indirect.jpg)
+
 - **Demo scene:** `61_GPU-Instancing-Indirect.unity`
 
 ## Notes

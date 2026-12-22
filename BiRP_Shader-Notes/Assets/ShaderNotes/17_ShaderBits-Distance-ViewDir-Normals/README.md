@@ -1,5 +1,7 @@
 # 17 · Shader bits: camera distance, view direction & normals
 
+![Shader bits: camera distance, view direction & normals](../../../../docs/screenshots/17_ShaderBits-Distance-ViewDir-Normals.jpg)
+
 - **Demo scene:** `17_ShaderBits-Distance-ViewDir-Normals.unity`
 
 ## Notes

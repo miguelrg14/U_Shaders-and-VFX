@@ -1,5 +1,7 @@
 # 49 · Cel shading
 
+![Cel shading](../../../../docs/screenshots/49_Cel-Shading.jpg)
+
 - **Demo scene:** `49_Cel-Shading.unity`
 
 ## Notes

@@ -1,5 +1,7 @@
 # 06 · Simple displacement
 
+![Simple displacement](../../../../docs/screenshots/06_Simple-Displacement.jpg)
+
 - **Demo scene:** `06_Simple-Displacement.unity`
 
 ## Notes

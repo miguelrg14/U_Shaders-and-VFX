@@ -1,5 +1,7 @@
 # 20 · BLUK visuals (2D fog & parallax)
 
+![BLUK visuals (2D fog & parallax)](../../../../docs/screenshots/20_BLUK-Visuals.jpg)
+
 - **Demo scene:** `20_BLUK-Visuals.unity`
 
 ## Notes

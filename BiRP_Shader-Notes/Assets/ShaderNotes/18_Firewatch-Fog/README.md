@@ -1,5 +1,7 @@
 # 18 · Firewatch multi-coloured fog
 
+![Firewatch multi-coloured fog](../../../../docs/screenshots/18_Firewatch-Fog.jpg)
+
 - **Demo scene:** `18_Firewatch-Fog.unity`
 
 ## Notes

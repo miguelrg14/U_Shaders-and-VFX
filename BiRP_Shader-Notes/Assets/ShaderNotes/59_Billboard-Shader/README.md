@@ -1,5 +1,7 @@
 # 59 · Billboard shader
 
+![Billboard shader](../../../../docs/screenshots/59_Billboard-Shader.jpg)
+
 - **Demo scene:** `59_Billboard-Shader.unity`
 
 ## Notes

@@ -1,5 +1,7 @@
 # 30 · Teleportation dissolve
 
+![Teleportation dissolve](../../../../docs/screenshots/30_Teleportation-Dissolve.jpg)
+
 - **Demo scene:** `30_Teleportation-Dissolve.unity`
 
 ## Notes

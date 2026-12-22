@@ -1,5 +1,7 @@
 # 03 · Custom masks: disc mask
 
+![Custom masks: disc mask](../../../../docs/screenshots/03_Custom-Masks-Disc.jpg)
+
 - **Demo scene:** `03_Custom-Masks-Disc.unity`
 
 ## Notes

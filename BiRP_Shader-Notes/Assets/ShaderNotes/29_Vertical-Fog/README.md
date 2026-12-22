@@ -1,5 +1,7 @@
 # 29 · Vertical fog (intersection)
 
+![Vertical fog (intersection)](../../../../docs/screenshots/29_Vertical-Fog.jpg)
+
 - **Demo scene:** `29_Vertical-Fog.unity`
 
 ## Notes

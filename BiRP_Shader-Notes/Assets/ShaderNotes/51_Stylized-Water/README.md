@@ -1,5 +1,7 @@
 # 51 · Stylized water shader
 
+![Stylized water shader](../../../../docs/screenshots/51_Stylized-Water.jpg)
+
 - **Demo scene:** `51_Stylized-Water.unity`
 
 ## Notes

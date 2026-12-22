@@ -1,5 +1,7 @@
 # 09 · Chromatic aberration
 
+![Chromatic aberration](../../../../docs/screenshots/09_Chromatic-Aberration.jpg)
+
 - **Demo scene:** `09_Chromatic-Aberration.unity`
 
 ## Notes

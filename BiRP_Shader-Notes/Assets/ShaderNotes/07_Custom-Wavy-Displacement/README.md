@@ -1,5 +1,7 @@
 # 07 · Custom wavy displacement
 
+![Custom wavy displacement](../../../../docs/screenshots/07_Custom-Wavy-Displacement.jpg)
+
 - **Demo scene:** `07_Custom-Wavy-Displacement.unity`
 
 ## Notes

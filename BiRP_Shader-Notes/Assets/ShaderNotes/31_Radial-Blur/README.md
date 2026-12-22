@@ -1,5 +1,7 @@
 # 31 · Radial blur
 
+![Radial blur](../../../../docs/screenshots/31_Radial-Blur.jpg)
+
 - **Demo scene:** `31_Radial-Blur.unity`
 
 ## Notes

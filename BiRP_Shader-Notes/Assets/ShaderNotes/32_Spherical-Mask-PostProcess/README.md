@@ -1,5 +1,7 @@
 # 32 · Spherical mask post-processing effect
 
+![Spherical mask post-processing effect](../../../../docs/screenshots/32_Spherical-Mask-PostProcess.jpg)
+
 - **Demo scene:** `32_Spherical-Mask-PostProcess.unity`
 
 ## Notes

@@ -1,5 +1,7 @@
 # 52 · Sky shader
 
+![Sky shader](../../../../docs/screenshots/52_Sky-Shader.jpg)
+
 - **Demo scene:** `52_Sky-Shader.unity`
 
 ## Notes

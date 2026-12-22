@@ -1,5 +1,7 @@
 # 53 · Volumetric clouds
 
+![Volumetric clouds](../../../../docs/screenshots/53_Volumetric-Clouds.jpg)
+
 - **Demo scene:** `53_Volumetric-Clouds.unity`
 
 ## Notes

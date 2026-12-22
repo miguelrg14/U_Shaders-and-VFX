@@ -1,5 +1,7 @@
 # 39 · Interior mapping
 
+![Interior mapping](../../../../docs/screenshots/39_Interior-Mapping.jpg)
+
 - **Demo scene:** `39_Interior-Mapping.unity`
 
 ## Notes

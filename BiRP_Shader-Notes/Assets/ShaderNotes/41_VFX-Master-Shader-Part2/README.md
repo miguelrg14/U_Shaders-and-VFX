@@ -1,5 +1,7 @@
 # 41 · VFX master shader (part 2)
 
+![VFX master shader (part 2)](../../../../docs/screenshots/41_VFX-Master-Shader-Part2.jpg)
+
 - **Demo scene:** `41_VFX-Master-Shader-Part2.unity`
 
 ## Notes

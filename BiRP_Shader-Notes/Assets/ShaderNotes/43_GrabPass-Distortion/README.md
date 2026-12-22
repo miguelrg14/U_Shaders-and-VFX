@@ -1,5 +1,7 @@
 # 43 · GrabPass distortion
 
+![GrabPass distortion](../../../../docs/screenshots/43_GrabPass-Distortion.jpg)
+
 - **Demo scene:** `43_GrabPass-Distortion.unity`
 
 ## Notes

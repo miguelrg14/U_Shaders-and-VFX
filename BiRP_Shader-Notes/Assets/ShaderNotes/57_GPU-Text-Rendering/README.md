@@ -1,5 +1,7 @@
 # 57 · GPU text rendering (Bézier glyphs)
 
+![GPU text rendering (Bézier glyphs)](../../../../docs/screenshots/57_GPU-Text-Rendering.jpg)
+
 - **Demo scene:** `57_GPU-Text-Rendering.unity`
 
 ## Notes

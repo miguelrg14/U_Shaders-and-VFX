@@ -1,5 +1,7 @@
 # 08 · Waving displacement
 
+![Waving displacement](../../../../docs/screenshots/08_Waving-Displacement.jpg)
+
 - **Demo scene:** `08_Waving-Displacement.unity`
 
 ## Notes

@@ -1,5 +1,7 @@
 # 25 · Gradient mapper
 
+![Gradient mapper](../../../../docs/screenshots/25_Gradient-Mapper.jpg)
+
 - **Demo scene:** `25_Gradient-Mapper.unity`
 
 ## Notes

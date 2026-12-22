@@ -1,5 +1,7 @@
 # 05 · Random stripes mask
 
+![Random stripes mask](../../../../docs/screenshots/05_Random-Stripes-Mask.jpg)
+
 - **Demo scene:** `05_Random-Stripes-Mask.unity`
 
 ## Notes

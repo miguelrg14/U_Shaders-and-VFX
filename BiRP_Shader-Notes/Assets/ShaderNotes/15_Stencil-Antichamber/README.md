@@ -1,5 +1,7 @@
 # 15 · Stencil shader (Antichamber effect)
 
+![Stencil shader (Antichamber effect)](../../../../docs/screenshots/15_Stencil-Antichamber.jpg)
+
 - **Demo scene:** `15_Stencil-Antichamber.unity`
 
 ## Notes

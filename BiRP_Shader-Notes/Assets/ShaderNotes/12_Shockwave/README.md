@@ -1,5 +1,7 @@
 # 12 · Shockwave effect
 
+![Shockwave effect](../../../../docs/screenshots/12_Shockwave.jpg)
+
 - **Demo scene:** `12_Shockwave.unity`
 
 ## Notes

@@ -1,5 +1,7 @@
 # 56 · Ray tracing (path tracer)
 
+![Ray tracing (path tracer)](../../../../docs/screenshots/56_Ray-Tracing.jpg)
+
 - **Demo scene:** `56_Ray-Tracing.unity`
 
 ## Notes

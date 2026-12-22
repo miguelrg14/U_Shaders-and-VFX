@@ -1,5 +1,7 @@
 # 04 · Custom masks: ring mask
 
+![Custom masks: ring mask](../../../../docs/screenshots/04_Custom-Masks-Ring.jpg)
+
 - **Demo scene:** `04_Custom-Masks-Ring.unity`
 
 ## Notes

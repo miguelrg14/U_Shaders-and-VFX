@@ -1,5 +1,7 @@
 # 58 · Planet atmosphere and ocean
 
+![Planet atmosphere and ocean](../../../../docs/screenshots/58_Planet-Atmosphere-Ocean.jpg)
+
 - **Demo scene:** `58_Planet-Atmosphere-Ocean.unity`
 
 ## Notes

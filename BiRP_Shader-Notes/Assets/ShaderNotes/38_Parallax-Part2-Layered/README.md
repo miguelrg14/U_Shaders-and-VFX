@@ -1,5 +1,7 @@
 # 38 · Parallax effect (part 2): layered parallax
 
+![Parallax effect (part 2): layered parallax](../../../../docs/screenshots/38_Parallax-Part2-Layered.jpg)
+
 - **Demo scene:** `38_Parallax-Part2-Layered.unity`
 
 ## Notes

@@ -1,5 +1,7 @@
 # 36 · SDF icons
 
+![SDF icons](../../../../docs/screenshots/36_SDF-Icons.jpg)
+
 - **Demo scene:** `36_SDF-Icons.unity`
 
 ## Notes

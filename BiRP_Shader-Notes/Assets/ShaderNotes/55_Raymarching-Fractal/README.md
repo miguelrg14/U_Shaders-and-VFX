@@ -1,5 +1,7 @@
 # 55 · Ray marching a fractal (Mandelbulb)
 
+![Ray marching a fractal (Mandelbulb)](../../../../docs/screenshots/55_Raymarching-Fractal.jpg)
+
 - **Demo scene:** `55_Raymarching-Fractal.unity`
 
 ## Notes

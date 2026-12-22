@@ -1,5 +1,7 @@
 # 33 · Butterflies & fish (vertex animation)
 
+![Butterflies & fish (vertex animation)](../../../../docs/screenshots/33_Butterflies-and-Fish.jpg)
+
 - **Demo scene:** `33_Butterflies-and-Fish.unity`
 
 ## Notes

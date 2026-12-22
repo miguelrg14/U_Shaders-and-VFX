@@ -1,5 +1,7 @@
 # 46 · Geometry shaders
 
+![Geometry shaders](../../../../docs/screenshots/46_Geometry-Shaders.jpg)
+
 - **Demo scene:** `46_Geometry-Shaders.unity`
 
 ## Notes

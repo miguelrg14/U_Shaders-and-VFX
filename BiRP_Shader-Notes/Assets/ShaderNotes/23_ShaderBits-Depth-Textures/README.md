@@ -1,5 +1,7 @@
 # 23 · Shader bits: camera depth textures
 
+![Shader bits: camera depth textures](../../../../docs/screenshots/23_ShaderBits-Depth-Textures.jpg)
+
 - **Demo scene:** `23_ShaderBits-Depth-Textures.unity`
 
 ## Notes

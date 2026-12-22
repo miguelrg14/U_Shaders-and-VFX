@@ -1,5 +1,7 @@
 # 02 · Simple masks
 
+![Simple masks](../../../../docs/screenshots/02_Simple-Masks.jpg)
+
 - **Demo scene:** `02_Simple-Masks.unity`
 
 ## Notes

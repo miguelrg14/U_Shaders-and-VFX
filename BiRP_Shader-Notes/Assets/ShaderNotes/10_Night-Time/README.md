@@ -1,5 +1,7 @@
 # 10 · Night-time shader
 
+![Night-time shader](../../../../docs/screenshots/10_Night-Time.jpg)
+
 - **Demo scene:** `10_Night-Time.unity`
 
 ## Notes

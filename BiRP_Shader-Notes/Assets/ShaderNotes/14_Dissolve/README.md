@@ -1,5 +1,7 @@
 # 14 · Dissolve shader
 
+![Dissolve shader](../../../../docs/screenshots/14_Dissolve.jpg)
+
 - **Demo scene:** `14_Dissolve.unity`
 
 ## Notes

@@ -1,5 +1,7 @@
 # 16 · Shader bits: world space & screen space
 
+![Shader bits: world space & screen space](../../../../docs/screenshots/16_ShaderBits-World-Screen-Space.jpg)
+
 - **Demo scene:** `16_ShaderBits-World-Screen-Space.unity`
 
 ## Notes

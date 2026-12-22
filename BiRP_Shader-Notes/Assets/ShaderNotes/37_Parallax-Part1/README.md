@@ -1,5 +1,7 @@
 # 37 · Parallax effect (part 1)
 
+![Parallax effect (part 1)](../../../../docs/screenshots/37_Parallax-Part1.jpg)
+
 - **Demo scene:** `37_Parallax-Part1.unity`
 
 ## Notes

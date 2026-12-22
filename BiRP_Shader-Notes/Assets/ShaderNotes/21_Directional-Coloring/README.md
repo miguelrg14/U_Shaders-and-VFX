@@ -1,5 +1,7 @@
 # 21 · Directional colouring
 
+![Directional colouring](../../../../docs/screenshots/21_Directional-Coloring.jpg)
+
 - **Demo scene:** `21_Directional-Coloring.unity`
 
 ## Notes

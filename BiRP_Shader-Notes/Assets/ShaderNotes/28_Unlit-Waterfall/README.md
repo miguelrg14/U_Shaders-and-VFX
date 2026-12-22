@@ -1,5 +1,7 @@
 # 28 · Unlit waterfall
 
+![Unlit waterfall](../../../../docs/screenshots/28_Unlit-Waterfall.jpg)
+
 - **Demo scene:** `28_Unlit-Waterfall.unity`
 
 ## Notes

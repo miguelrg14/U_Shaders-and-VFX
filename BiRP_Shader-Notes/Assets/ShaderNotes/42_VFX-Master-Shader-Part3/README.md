@@ -1,5 +1,7 @@
 # 42 · VFX master shader (part 3): transparent
 
+![VFX master shader (part 3): transparent](../../../../docs/screenshots/42_VFX-Master-Shader-Part3.jpg)
+
 - **Demo scene:** `42_VFX-Master-Shader-Part3.unity`
 
 ## Notes

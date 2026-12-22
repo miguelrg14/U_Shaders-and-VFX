@@ -1,5 +1,7 @@
 # 44 · Simple subsurface scattering
 
+![Simple subsurface scattering](../../../../docs/screenshots/44_Subsurface-Scattering.jpg)
+
 - **Demo scene:** `44_Subsurface-Scattering.unity`
 
 ## Notes

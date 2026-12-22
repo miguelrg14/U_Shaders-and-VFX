@@ -1,5 +1,7 @@
 # 27 · Spherical mask dissolve
 
+![Spherical mask dissolve](../../../../docs/screenshots/27_Spherical-Mask-Dissolve.jpg)
+
 - **Demo scene:** `27_Spherical-Mask-Dissolve.unity`
 
 ## Notes

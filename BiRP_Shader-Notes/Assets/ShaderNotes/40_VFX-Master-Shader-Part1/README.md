@@ -1,5 +1,7 @@
 # 40 · VFX master shader (part 1): apprentice
 
+![VFX master shader (part 1): apprentice](../../../../docs/screenshots/40_VFX-Master-Shader-Part1.jpg)
+
 - **Demo scene:** `40_VFX-Master-Shader-Part1.unity`
 
 ## Notes

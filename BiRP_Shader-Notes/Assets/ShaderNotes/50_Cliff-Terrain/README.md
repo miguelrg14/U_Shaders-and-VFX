@@ -1,5 +1,7 @@
 # 50 · Cliff terrain shader
 
+![Cliff terrain shader](../../../../docs/screenshots/50_Cliff-Terrain.jpg)
+
 - **Demo scene:** `50_Cliff-Terrain.unity`
 
 ## Notes

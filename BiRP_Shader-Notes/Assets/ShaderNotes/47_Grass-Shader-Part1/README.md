@@ -1,5 +1,7 @@
 # 47 · Grass shader (part 1)
 
+![Grass shader (part 1)](../../../../docs/screenshots/47_Grass-Shader-Part1.jpg)
+
 - **Demo scene:** `47_Grass-Shader-Part1.unity`
 
 ## Notes

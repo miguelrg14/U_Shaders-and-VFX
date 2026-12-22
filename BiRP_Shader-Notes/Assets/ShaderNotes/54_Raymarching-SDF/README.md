@@ -1,5 +1,7 @@
 # 54 · Ray marching (signed distance fields)
 
+![Ray marching (signed distance fields)](../../../../docs/screenshots/54_Raymarching-SDF.jpg)
+
 - **Demo scene:** `54_Raymarching-SDF.unity`
 
 ## Notes

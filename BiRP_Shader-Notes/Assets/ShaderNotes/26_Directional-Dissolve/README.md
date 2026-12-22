@@ -1,5 +1,7 @@
 # 26 · Directional dissolve
 
+![Directional dissolve](../../../../docs/screenshots/26_Directional-Dissolve.jpg)
+
 - **Demo scene:** `26_Directional-Dissolve.unity`
 
 ## Notes

@@ -1,5 +1,7 @@
 # 13 · GrabPass
 
+![GrabPass](../../../../docs/screenshots/13_GrabPass.jpg)
+
 - **Demo scene:** `13_GrabPass.unity`
 
 ## Notes
