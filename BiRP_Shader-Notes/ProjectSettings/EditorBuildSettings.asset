@@ -218,4 +218,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/ShaderNotes/70_Hair/70_Hair.unity
     guid: 10af2a603b411e64784b1e9adde8cc98
+  - enabled: 1
+    path: Assets/ShaderNotes/71_Interior-Mapping/71_Interior-Mapping.unity
+    guid: 691d972d01d9a444db5a1b92794515dc
   m_configObjects: {}

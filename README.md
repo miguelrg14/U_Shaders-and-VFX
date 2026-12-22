@@ -135,6 +135,7 @@ Click a picture to open the notes of that demo.
 <tr>
 <td align="center" valign="top" width="25%"><a href="BiRP_Shader-Notes/Assets/ShaderNotes/69_Ocean/README.md"><img src="docs/screenshots/69_Ocean.jpg" alt="Ocean by Fourier transform"></a><br><sub><b>69</b> · Ocean by Fourier transform</sub></td>
 <td align="center" valign="top" width="25%"><a href="BiRP_Shader-Notes/Assets/ShaderNotes/70_Hair/README.md"><img src="docs/screenshots/70_Hair.jpg" alt="Hair"></a><br><sub><b>70</b> · Hair</sub></td>
+<td align="center" valign="top" width="25%"><a href="BiRP_Shader-Notes/Assets/ShaderNotes/71_Interior-Mapping/README.md"><img src="docs/screenshots/71_Interior-Mapping.jpg" alt="Rooms behind the windows"></a><br><sub><b>71</b> · Rooms behind the windows</sub></td>
 </tr>
 </table>
 
