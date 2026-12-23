@@ -80,7 +80,8 @@ namespace ShaderStudy
                 float when = Mathf.Lerp(1.5f, -5f, Hash(i * 7.3f));
                 float on = Mathf.Clamp01((when - sunHeight) * 2.5f);
                 lamps[i] = new Vector4(posts[i].x, posts[i].y, posts[i].z, on);
-                lampColours[i] = new Vector4(1f, 0.56f, 0.2f, 0) * 0.9f;
+                // Warm, each a little dimmer or whiter than the next
+                lampColours[i] = Vector4.Lerp(new Vector4(1f, 0.36f, 0.085f, 0), new Vector4(1f, 0.5f, 0.18f, 0), Hash(i * 3.7f)) * Mathf.Lerp(0.7f, 1.1f, Hash(i * 5.1f));
             }
             Shader.SetGlobalVectorArray("_DayLamp", lamps);
             Shader.SetGlobalVectorArray("_DayLampColour", lampColours);

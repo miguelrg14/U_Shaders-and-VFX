@@ -314,7 +314,7 @@ MonoBehaviour:
   pitch: 9
   hour: 17.3
   byHeight: 1
-  sunHeight: -5.2
+  sunHeight: -4.5
 --- !u!114 &922621007
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -337,7 +337,7 @@ MonoBehaviour:
   pitch: 9
   hour: 17.3
   byHeight: 1
-  sunHeight: 2.2
+  sunHeight: 1.2
 --- !u!114 &922621008
 MonoBehaviour:
   m_ObjectHideFlags: 0

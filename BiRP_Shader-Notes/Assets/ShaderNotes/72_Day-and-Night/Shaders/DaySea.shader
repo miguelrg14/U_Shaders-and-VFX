@@ -90,7 +90,16 @@ Shader "Hidden/ShaderStudy/DaySea"
 
                 float a2 = 0.0016 + rough * 2.0;
                 c += (SunLight() * Glitter(n, v, _DaySunDir, a2) + MoonLight() * 1.3 * Glitter(n, v, _DayMoonDir, a2)) * (1.0 - land.a);
-                c += LampLight(i.world, n) * 0.03;
+                // Each lamp draws a streak: narrow across, long towards us, broken by the slopes of the waves
+                float streaks = 0;
+                for (int j = 0; j < LAMPS; j++)
+                {
+                    if (_DayLamp[j].w <= 0.0) continue;
+                    float3 l = normalize(_DayLamp[j].xyz - i.world);
+                    float across = (r.x * l.z - r.z * l.x) / max(length(r.xz) * length(l.xz), 0.001), up = r.y - l.y;
+                    if (dot(r.xz, l.xz) > 0.0) streaks += _DayLamp[j].w * exp(-across * across / 0.00008 - up * up / 0.012);
+                }
+                c += WARM * Glow(0.55) * streaks * (0.35 + 1.3 * Noise2(i.world.xz * float2(1.7, 1.3) + _DayClock.z * 0.8));
                 return float4(Haze(c, v, dist), 1);
             }
             ENDCG

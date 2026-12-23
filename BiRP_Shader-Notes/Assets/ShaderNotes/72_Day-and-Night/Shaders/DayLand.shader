@@ -70,7 +70,9 @@ Shader "Hidden/ShaderStudy/DayLand"
         float3 sun = SunLight() * saturate((dot(n, _DaySunDir) + wrap) / (1.0 + wrap)) * lerp(1.0, shadow, _DayShadowOwner.x);
         float3 moon = MoonLight() * saturate((dot(n, _DayMoonDir) + wrap) / (1.0 + wrap)) * lerp(1.0, shadow, _DayShadowOwner.y);
         // The sky again, and a little of the moon from everywhere, stand for the light that bounces from wall to ground
-        float3 bounced = SkyLight(n) * (kind > 4.5 ? 1.35 : 1.6) + MoonLight() * 0.09;
+        // With the sun low the walls that look away from it would be black on a screen: they are helped more then
+        float low = smoothstep(16.0, 3.0, _DayClock.y) * smoothstep(-8.0, -1.0, _DayClock.y);
+        float3 bounced = (SkyLight(n) * (kind > 4.5 ? 1.35 : 1.6) + SkyLight(float3(0, 1, 0)) * (0.5 * (1.0 - saturate(n.y)))) * (1.0 + 1.6 * low) + MoonLight() * 0.09;
         float3 c = albedo * ((sun + moon) / UNITY_PI + bounced + LampLight(i.world, n));
 
         if (sheen > 0.5)
@@ -80,12 +82,14 @@ Shader "Hidden/ShaderStudy/DayLand"
             float f = 0.05 + 0.95 * pow(1.0 - saturate(dot(n, -v)), 5.0);
             c = lerp(c, SkyAt(r), f + 0.12);
             float on = Burning(id);
-            float3 warm = lerp(float3(1.0, 0.52, 0.16), float3(1.0, 0.74, 0.42), Rand(id * 3.3));
-            if (Rand(id * 8.8) > 0.93) warm = float3(0.45, 0.62, 0.85);
-            c += warm * on * (0.06 + 0.07 * Rand(id * 2.2));
+            // Most are warm, some whiter, one in twelve the blue of a screen; some are only lit from the next room
+            float3 warm = lerp(WARM, float3(1.0, 0.56, 0.25), smoothstep(0.65, 0.95, Rand(id * 3.3)));
+            float level = lerp(0.3, 0.85, Rand(id * 2.2));
+            if (Rand(id * 8.8) > 0.92) { warm = float3(0.25, 0.42, 0.75); level = 0.3; }
+            c = lerp(c, c * 0.3, on) + warm * (on * Glow(level));
         }
-        if (kind > 2.5 && kind < 3.5) c += float3(1.0, 0.62, 0.24) * (_DayLamp[(int)(id + 0.5)].w * 0.55);
-        if (kind > 3.5 && kind < 4.5) c += float3(1.0, 0.85, 0.55) * (_DayBeacon.w * 0.5);
+        if (kind > 2.5 && kind < 3.5) c += WARM * (_DayLamp[(int)(id + 0.5)].w * Glow(1.3));
+        if (kind > 3.5 && kind < 4.5) c += float3(1.0, 0.72, 0.38) * (_DayBeacon.w * Glow(1.6));
         return float4(Haze(c, v, d), 1);
     }
 

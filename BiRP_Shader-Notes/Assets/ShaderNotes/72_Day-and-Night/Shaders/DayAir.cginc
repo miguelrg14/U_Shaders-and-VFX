@@ -8,7 +8,9 @@
 #define RAYLEIGH float3(0.005802, 0.013558, 0.033100)
 #define MIE_SCATTER 0.003996
 #define MIE_ABSORB 0.000440
-#define OZONE float3(0.000650, 0.001881, 0.000085)
+// Red is 0.0029 and not the 0.00065 that is usual: that is ozone at 680 nm alone, and a screen's red takes in all
+// round 600 nm, where it absorbs most. With the usual value dusk comes out violet (see the README)
+#define OZONE float3(0.0029, 0.0019, 0.000085)
 #define MIE_G 0.8
 // Tables hold radiance for a light of 1, times this, so that dusk keeps its digits in half floats
 #define KEEP 64.0

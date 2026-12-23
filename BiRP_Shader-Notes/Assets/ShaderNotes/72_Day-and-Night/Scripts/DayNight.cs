@@ -219,6 +219,7 @@ namespace ShaderStudy
             Graphics.Blit(small, eyeB, postMat, 2);
             RenderTexture.ReleaseTemporary(small);
             (eyeA, eyeB) = (eyeB, eyeA);
+            Shader.SetGlobalTexture("_DayEye", eyeA); // for the lamps of the next picture
 
             var chain = new List<RenderTexture>();
             var last = from;

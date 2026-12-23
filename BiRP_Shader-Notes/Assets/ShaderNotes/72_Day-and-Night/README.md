@@ -12,7 +12,7 @@ A coast through 24 hours. A day takes 90 seconds, and hour, day of the year and 
 2. **The sky** (Hillaire 2020). Air scatters blue (Rayleigh), haze glows round the sun (Mie) and ozone takes green and red on long paths. Small tables hold it: what gets through (256 × 64, made once), light that bounces twice or more (32 × 32, once), and the sky seen from here (192 × 108 for the sun, 96 × 54 for the moon, when they move).
 3. **The light.** The colour of the sun and of the moon is read from the first table. The light of the shade is the sky added up for faces turned six ways (a fourth table, 6 × 1).
 4. **The air near by.** Far things fade into the colour of the horizon behind them, so sea and sky meet without a seam.
-5. **The rest.** Windows light one by one after sunset and go out late, the lighthouse turns, the sea mirrors sky and village, a thin cloud 6 km up burns from below at dusk, and the exposure follows the brightness like an eye.
+5. **The rest.** Windows and lamps light one by one after sunset, warm as at 2700 K with a few whiter or dimmer, and fade again with the morning. Lamps throw a pool of light and draw streaks on the water, the lighthouse turns, the sea mirrors sky and village, a thin cloud 6 km up burns from below at dusk, and the exposure follows the brightness like an eye.
 
 ## Controls
 
@@ -49,10 +49,10 @@ Light left after crossing the air from a sun at a given height (red, green, blue
 
 | Height | Table | Brute force |
 |---|---|---|
-| 90° | 0.942 0.869 0.766 | 0.942 0.871 0.768 |
-| 10° | 0.720 0.467 0.230 | 0.721 0.468 0.231 |
-| 2° | 0.341 0.088 0.0066 | 0.345 0.091 0.0071 |
-| 0° | 0.112 0.0100 0.00005 | 0.119 0.0113 0.00007 |
+| 90° | 0.910 0.869 0.766 | 0.911 0.870 0.768 |
+| 10° | 0.604 0.466 0.230 | 0.606 0.468 0.231 |
+| 2° | 0.236 0.088 0.0066 | 0.240 0.091 0.0071 |
+| 0° | 0.076 0.0100 0.00005 | 0.081 0.0113 0.00007 |
 
 Sky table with one bounce against a brute force integral (1,500 steps, 300 more towards the sun), brightness in 20 directions:
 
@@ -60,16 +60,18 @@ Sky table with one bounce against a brute force integral (1,500 steps, 300 more 
 |---|---|---|---|
 | 45° | 1.8 % | 3.9 % | 61 % |
 | 10° | 1.9 % | 3.4 % | 19 % |
-| 2° | 2.1 % | 5.1 % | 15 % |
-| −4° | 3.4 % | 22.9 % | 44 % |
+| 2° | 2.1 % | 5.0 % | 16 % |
+| −4° | 3.6 % | 26.2 % | 51 % |
 
 - From sun 4° to −16° in 300 steps, the mean of the picture never changes by more than 0.3 % of full white from one step to the next, and never drops below 21 %.
-- 170 to 370 frames a second at 1600 × 900 on a GTX 1660 Ti, with other work on the machine.
+- 120 to 220 frames a second at 1600 × 900 on a GTX 1660 Ti, with other work on the machine.
 
 ## Implementation notes
 
 - What is not to scale: the moon gives about 1/200 of the light of the sun instead of 1/400,000 (less while there is daylight), its disc and that of the sun are wider than real, and the village is seen through much more haze than 150 m of air would give.
-- After sunset the picture is balanced a little towards blue, as an eye or a camera would be. Without it the dusk of these coefficients looks violet on a screen.
+- **Ozone in red is 0.0029 per km, not the usual 0.00065.** Three wavelengths (680, 550, 440 nm) stand for red, green and blue, but ozone absorbs most round 600 nm and little at 680. With the usual value the dusk came out violet. Compared with the same single scattering summed over 40 wavelengths (approximate colour matching curves and ozone shape written by hand), zenith with the sun at −4°, red green blue: many wavelengths 0.38 0.57 1.00, usual 0.91 0.53 1.00, used here 0.39 0.52 1.00. The sun low over the horizon is closer too: at 5°, red 0.42 against 0.40 (usual value: 0.56).
+- With the sun low, walls get more light from the sky than they should (up to 2.6 times), or the village would be a black shape against the sunset.
+- A window or lamp divides its light by the exposure, so that it keeps its colour and never burns out to white.
 - The tables hold radiance times 64: at dusk the sky is ten thousand times darker than at noon and half floats would lose it.
 - One shadow map serves the sun or the moon. It changes hands when the sun is below −1.7°, where it no longer lights anything.
 - The place and the eye are linear and developed at the end by `DayPost.shader`: the project is in gamma space.

@@ -5,11 +5,11 @@ Shader "Hidden/ShaderStudy/DayPost"
     Properties { _MainTex ("", 2D) = "black" {} }
     CGINCLUDE
     #include "UnityCG.cginc"
+    #include "DayEye.cginc"
 
     sampler2D _MainTex, _Before, _Glow, _Eye;
     float4 _MainTex_TexelSize;
     float _Rate;
-    float4 _DayClock;
 
     float Luma(float3 c) { return dot(c, float3(0.2126, 0.7152, 0.0722)); }
 
@@ -58,15 +58,10 @@ Shader "Hidden/ShaderStudy/DayPost"
     {
         float3 c = tex2D(_MainTex, i.uv).rgb;
         c = lerp(c, tex2D(_Glow, i.uv).rgb, 0.055);
-        // After sunset the eye, as a camera would be set to, takes a little of the violet out: the blue hour is blue
-        c *= lerp(1.0, float3(0.8, 0.98, 1.14), smoothstep(0.0, -4.0, _DayClock.y));
         float mean = exp2(tex2D(_Eye, 0.5).r);
-        // The eye makes up for part of the dark, not all: night stays night
-        float exposure = 0.19 * pow(max(mean, 0.0005), -0.75);
-        exposure = clamp(exposure, 0.15, 30.0);
-        c *= exposure;
+        c *= DayExposure(mean);
         // Rods take over in the dim parts: less colour, and bluer
-        float l = Luma(c), dim = saturate(1.0 - mean * 25.0) * (1.0 - smoothstep(0.02, 0.35, l));
+        float l = Luma(c), dim = saturate(1.0 - mean * 25.0) * (1.0 - smoothstep(0.008, 0.09, l));
         c = lerp(c, l * float3(0.72, 0.92, 1.45), dim * 0.55);
         float2 q = i.uv - 0.5;
         c *= 1.0 - dot(q, q) * 0.25;
