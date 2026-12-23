@@ -87,3 +87,4 @@ one folder and one demo scene per topic.
 | 71 | [Rooms behind the windows](71_Interior-Mapping/README.md) |
 | 72 | [Day and night](72_Day-and-Night/README.md) |
 | 73 | [Deep snow](73_Deep-Snow/README.md) |
+| 74 | [Pixel art](74_Pixel-Art/README.md) |

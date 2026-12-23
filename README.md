@@ -140,6 +140,7 @@ Click a picture to open the notes of that demo.
 </tr>
 <tr>
 <td align="center" valign="top" width="25%"><a href="BiRP_Shader-Notes/Assets/ShaderNotes/73_Deep-Snow/README.md"><img src="docs/screenshots/73_Deep-Snow.jpg" alt="Deep snow"></a><br><sub><b>73</b> · Deep snow</sub></td>
+<td align="center" valign="top" width="25%"><a href="BiRP_Shader-Notes/Assets/ShaderNotes/74_Pixel-Art/README.md"><img src="docs/screenshots/74_Pixel-Art.jpg" alt="Pixel art"></a><br><sub><b>74</b> · Pixel art</sub></td>
 </tr>
 </table>
 
