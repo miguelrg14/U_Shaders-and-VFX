@@ -68,6 +68,16 @@ Shader "ShaderStudy/Skin"
                 return lerp(lerp(lerp(Hash(i), Hash(i + float3(1, 0, 0)), f.x), lerp(Hash(i + float3(0, 1, 0)), Hash(i + float3(1, 1, 0)), f.x), f.y),
                             lerp(lerp(Hash(i + float3(0, 0, 1)), Hash(i + float3(1, 0, 1)), f.x), lerp(Hash(i + float3(0, 1, 1)), Hash(i + 1), f.x), f.y), f.z);
             }
+            // The slope of the same noise, from the same eight corners
+            float3 Slope(float3 p)
+            {
+                float3 i = floor(p), f = frac(p), d = 6 * f * (1 - f); f = f * f * (3 - 2 * f);
+                float a = Hash(i), b = Hash(i + float3(1, 0, 0)), c = Hash(i + float3(0, 1, 0)), e = Hash(i + float3(1, 1, 0));
+                float g = Hash(i + float3(0, 0, 1)), h = Hash(i + float3(1, 0, 1)), k = Hash(i + float3(0, 1, 1)), m = Hash(i + 1);
+                return d * float3(lerp(lerp(b - a, e - c, f.y), lerp(h - g, m - k, f.y), f.z),
+                                  lerp(lerp(c - a, e - b, f.x), lerp(k - g, m - h, f.x), f.z),
+                                  lerp(lerp(g - a, h - b, f.x), lerp(k - c, m - e, f.x), f.y));
+            }
             float Lobe(float nh, float a) { a *= a; float d = nh * nh * (a - 1) + 1; return a / (PI * d * d); }
 
             float3 Shine(float3 n, float3 v, float3 l, float oily, float curved)
@@ -97,8 +107,8 @@ Shader "ShaderStudy/Skin"
                 float mm = i.color.r * 40, curved = i.color.g * MOST_CURVED;
                 // Pores: only seen in the shine, since the light inside blurs them
                 float3 p = i.local * 95;
-                float e = 0.35, fade = saturate(1.6 - length(fwidth(p)) * 1.4);
-                float3 bump = float3(Noise(p + float3(e, 0, 0)) - Noise(p - float3(e, 0, 0)), Noise(p + float3(0, e, 0)) - Noise(p - float3(0, e, 0)), Noise(p + float3(0, 0, e)) - Noise(p - float3(0, 0, e)));
+                float fade = saturate(1.6 - length(fwidth(p)) * 1.4);
+                float3 bump = Slope(p) * 0.6;
                 float3 rough = normalize(n - UnityObjectToWorldDir(bump) * 0.09 * fade);
                 float3 flesh = lerp(Decode(_Color.rgb), Decode(_Flush.rgb), i.color.a) * (0.93 + 0.14 * Noise(i.local * 5));
 

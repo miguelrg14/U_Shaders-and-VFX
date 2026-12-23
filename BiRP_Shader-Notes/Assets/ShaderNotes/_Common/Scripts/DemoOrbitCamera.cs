@@ -35,8 +35,8 @@ namespace ShaderStudy
         {
             if (Input.GetMouseButton(1))
             {
-                yaw += Input.GetAxis("Mouse X") * rotateSpeed;
-                pitch -= Input.GetAxis("Mouse Y") * rotateSpeed;
+                yaw += MouseLook.X * rotateSpeed;
+                pitch -= MouseLook.Y * rotateSpeed;
             }
             else
             {

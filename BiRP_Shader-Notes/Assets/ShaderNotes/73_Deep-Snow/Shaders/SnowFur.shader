@@ -14,7 +14,7 @@ Shader "Hidden/ShaderStudy/SnowFur"
             #include "Snow.cginc"
 
             struct appdata { float4 vertex : POSITION; float3 normal : NORMAL; float4 colour : COLOR; float3 flow : TEXCOORD1; float3 bone : TEXCOORD2; float3 weight : TEXCOORD3; };
-            struct v2f { float4 pos : SV_POSITION; float3 wp : TEXCOORD0; float3 n : TEXCOORD1; float4 colour : COLOR; float3 rest : TEXCOORD2; float3 along : TEXCOORD3; };
+            struct v2f { float4 pos : SV_POSITION; float3 wp : TEXCOORD0; float3 n : TEXCOORD1; float4 colour : COLOR; float3 rest : TEXCOORD2; float3 along : TEXCOORD3; float shadow : TEXCOORD4; };
 
             float _Shell;      // 0 at the skin, 1 at the tips
 
@@ -29,6 +29,7 @@ Shader "Hidden/ShaderStudy/SnowFur"
                 Skin(wp, n, v.bone, v.weight);
                 o.wp = wp; o.n = n; o.colour = v.colour; o.rest = v.vertex.xyz; o.along = v.normal;
                 o.pos = mul(UNITY_MATRIX_VP, float4(wp, 1));
+                o.shadow = ObjectShadowOne(wp, n);
                 return o;
             }
 
@@ -58,7 +59,7 @@ Shader "Hidden/ShaderStudy/SnowFur"
                 float3 n = normalize(i.n);
                 float3 v = normalize(_WorldSpaceCameraPos - i.wp);
                 float3 l = _SunDir.xyz;
-                float shadow = ObjectShadow(i.wp, n);
+                float shadow = i.shadow;
                 float tone = tex2D(_SnowNoise, float2(i.rest.z * 3.0, (i.rest.y + i.rest.x) * 13.0)).b;
                 float3 base = i.colour.rgb * lerp(0.82, 1.2, _Shell) * (0.9 + 0.12 * Hash21(id.xz + id.y * 5.7) + 0.34 * tone);
                 float wrap = saturate((dot(n, l) + 0.55) / 1.55);

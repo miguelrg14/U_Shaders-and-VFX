@@ -142,7 +142,6 @@ namespace ShaderStudy
 
         // ------------------------------------------------------------------------------------------------ mesh
 
-        const float Cell = 0.0055f;
         const int Block = 4;
 
         class Parts
@@ -159,7 +158,8 @@ namespace ShaderStudy
             }
         }
 
-        public static Mesh Build()
+        /// <summary> cell is the size of the grid it is meshed on; face adds eyes, lids, whiskers and nose </summary>
+        public static Mesh Build(float Cell, bool face)
         {
             Sculpt();
             var low = new Vector3(-0.13f, -0.015f, -0.80f); var high = new Vector3(0.13f, 0.75f, 0.54f);
@@ -281,7 +281,7 @@ namespace ShaderStudy
                 if (Vector3.Dot(Vector3.Cross(b - a, c - a), parts.normal[order[i]] + parts.normal[order[i + 1]] + parts.normal[order[i + 2]]) < 0) { (order[i + 1], order[i + 2]) = (order[i + 2], order[i + 1]); }
             }
             parts.order.AddRange(order);
-            Face(parts);
+            if (face) Face(parts);
 
             var mesh = new Mesh { name = "Fox", hideFlags = HideFlags.HideAndDontSave, indexFormat = IndexFormat.UInt32 };
             mesh.SetVertices(parts.at); mesh.SetNormals(parts.normal); mesh.SetColors(parts.colour);

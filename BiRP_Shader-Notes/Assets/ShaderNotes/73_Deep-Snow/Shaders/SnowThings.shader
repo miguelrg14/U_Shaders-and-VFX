@@ -8,7 +8,9 @@ Shader "Hidden/ShaderStudy/SnowThings"
     struct appdata { float4 vertex : POSITION; float3 normal : NORMAL; float4 colour : COLOR; float2 uv : TEXCOORD0; float3 fur : TEXCOORD1; float3 bone : TEXCOORD2; float3 weight : TEXCOORD3; };
     struct v2f { float4 pos : SV_POSITION; float3 wp : TEXCOORD0; float3 n : TEXCOORD1; float4 colour : COLOR; float2 uv : TEXCOORD2; float3 fur : TEXCOORD3; float3 rest : TEXCOORD4; };
 
-    float _Taker;
+    float _Taker, _OnStill;
+    sampler2D _SnowStill;           // what the sun sees of the things that never move
+    float4 _SnowStill_TexelSize;
 
     v2f vert(appdata v)
     {
@@ -31,9 +33,10 @@ Shader "Hidden/ShaderStudy/SnowThings"
         if (dot(n, v) < 0.0 && side < 0.0) n = -n;
         float3 l = _SunDir.xyz;
         float3 base = i.colour.rgb;
-        float shadow = ObjectShadow(i.wp, n);
+        float shadow = _SnowFast > 0.5 ? ObjectShadowOne(i.wp, n) : ObjectShadow(i.wp, n);
         // Noise from two sides, or it would be drawn out into streaks on steep faces
-        float4 noise = (tex2D(_SnowNoise, i.wp.xz * 1.7) + tex2D(_SnowNoise, float2(i.wp.x - i.wp.z, i.wp.y) * 1.3 + 0.27)) * 0.5;
+        float4 noise = tex2D(_SnowNoise, float2(i.wp.x - i.wp.z, i.wp.y) * 1.3 + 0.27);
+        if (_SnowFast < 0.5) noise = (noise + tex2D(_SnowNoise, i.wp.xz * 1.7)) * 0.5;
 
         if (kind == 4.0)
         {
@@ -87,7 +90,14 @@ Shader "Hidden/ShaderStudy/SnowThings"
         return float4(Haze(c, i.wp), 1);
     }
 
-    float4 sunFrag(v2f i) : SV_Target { return float4(-dot(i.wp, _SunDir.xyz), 0, 0, 1); }
+    float4 nothing() : SV_Target { return 0; }
+    float4 sunFrag(v2f i) : SV_Target
+    {
+        float d = -dot(i.wp, _SunDir.xyz);
+        // What moves is drawn over a copy of the still picture, and must not hide what is nearer the sun in it
+        if (_OnStill > 0.5) d = min(d, tex2Dlod(_SnowStill, float4(i.pos.xy * _SnowStill_TexelSize.xy, 0, 0)).r);
+        return float4(d, 0, 0, 1);
+    }
     float4 underFrag(v2f i) : SV_Target { return float4(i.wp.y - Land(i.wp.xz), _Taker, 0, 1); }
     ENDCG
     SubShader
@@ -119,6 +129,17 @@ Shader "Hidden/ShaderStudy/SnowThings"
             CGPROGRAM
             #pragma vertex vert
             #pragma fragment underFrag
+            #pragma target 3.0
+            ENDCG
+        }
+        Pass
+        {
+            // Depth alone, ahead of the rest: the firs cover one another many times over
+            Tags { "LightMode" = "SnowDepth" }
+            Cull Off ColorMask 0
+            CGPROGRAM
+            #pragma vertex vert
+            #pragma fragment nothing
             #pragma target 3.0
             ENDCG
         }

@@ -10,6 +10,8 @@ float4x4 _SnowShadowAt;
 float4 _SnowField;              // half size (m), size (m), one texel in uv, one texel (m)
 float4 _SnowFlags;              // light inside, height map, decal, angle of rest
 float4 _SunDir, _WindowAt, _WindowOut;
+float4 _ShadowSize;
+float _SnowFast;                // fewer points for the soft edge of shadows
 
 #define SUN (float3(1.0, 0.52, 0.22) * 3.4)
 
@@ -84,18 +86,35 @@ float ObjectShadow(float3 wp, float3 n)
     if (any(uv < 0.0) || any(uv > 1.0)) return 1.0;
     float mine = -dot(wp, _SunDir.xyz) - 0.03;
     float lit = 0;
-    // Nine points, each comparing its four texels and mixing the answers: a soft edge without steps
-    float2 size = float2(4096.0, 2048.0);
-    for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++)
+    // Nine points (four when fast), each comparing its four texels and mixing the answers: a soft edge without steps
+    float2 size = _ShadowSize.xy;
+    // A map of half the size has texels twice as big: the points are placed by what they cover
+    float spread = 1.7 * size.x / 4096.0;
+    int n1 = _SnowFast > 0.5 ? 2 : 3;
+    float wide = _SnowFast > 0.5 ? spread * 1.6 : spread;
+    [loop] for (int y = 0; y < n1; y++) [loop] for (int x = 0; x < n1; x++)
     {
-        float2 q = uv * size + float2(x, y) * 1.7 - 0.5;
+        float2 q = uv * size + (float2(x, y) - (n1 - 1) * 0.5) * wide - 0.5;
         float2 f = frac(q), c = (floor(q) + 0.5) / size, t = 1.0 / size;
         float4 d = float4(tex2Dlod(_SnowShadow, float4(c, 0, 0)).r, tex2Dlod(_SnowShadow, float4(c + float2(t.x, 0), 0, 0)).r,
                           tex2Dlod(_SnowShadow, float4(c + float2(0, t.y), 0, 0)).r, tex2Dlod(_SnowShadow, float4(c + t, 0, 0)).r);
         float4 s = step(mine, d);
         lit += lerp(lerp(s.x, s.y, f.x), lerp(s.z, s.w, f.x), f.y);
     }
-    return lit / 9.0;
+    return lit / (n1 * n1);
+}
+
+// One point of the same, for what is soft already: the fur, asked at its vertices
+float ObjectShadowOne(float3 wp, float3 n)
+{
+    wp += n * 0.02;
+    float2 uv = mul(_SnowShadowAt, float4(wp, 1)).xy * 0.5 + 0.5;
+    if (any(uv < 0.0) || any(uv > 1.0)) return 1.0;
+    float mine = -dot(wp, _SunDir.xyz) - 0.03;
+    float lit = 0;
+    float2 t = 3.0 / 4096.0 * float2(1, 2);
+    for (int k = 0; k < 4; k++) lit += step(mine, tex2Dlod(_SnowShadow, float4(uv + float2(k & 1 ? t.x : -t.x, k > 1 ? t.y : -t.y), 0, 0)).r);
+    return lit * 0.25;
 }
 
 float3 Haze(float3 c, float3 wp)
@@ -103,8 +122,9 @@ float3 Haze(float3 c, float3 wp)
     float3 v = wp - _WorldSpaceCameraPos;
     float d = length(v);
     float3 dir = v / d;
-    float f = 1.0 - exp(-max(0.0, d - 11.0) * 0.015);
-    return lerp(c, Sky(normalize(float3(dir.x, 0.04, dir.z))), f * 0.85);
+    // Nearer than 11 m there is none
+    [branch] if (d > 11.0) c = lerp(c, Sky(normalize(float3(dir.x, 0.04, dir.z))), (1.0 - exp((11.0 - d) * 0.015)) * 0.85);
+    return c;
 }
 
 float Hash21(float2 p)
@@ -131,6 +151,8 @@ float Sparkle(float3 wp, float3 h)
 {
     float2 fw = fwidth(wp.xz);
     float level = max(0.0, log2(max(length(fw), 1e-5) * 3.2 / 0.008));
+    // When fast, one size of cell instead of two mixed
+    if (_SnowFast > 0.5) { float one = floor(level + 0.5); return Glints(wp.xz, h, 0.008 * exp2(one), one); }
     float lo = floor(level), t = level - lo;
     float cell = 0.008 * exp2(lo);
     return lerp(Glints(wp.xz, h, cell, lo), Glints(wp.xz, h, cell * 2.0, lo + 1.0), t);

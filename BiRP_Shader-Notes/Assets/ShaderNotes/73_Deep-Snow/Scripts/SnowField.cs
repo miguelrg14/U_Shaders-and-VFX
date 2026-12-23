@@ -12,9 +12,8 @@ namespace ShaderStudy
         public const float Half = 6, Rest = 52, Hold = 76;
         const int SpreadSteps = 4, SlideSteps = 5;
 
-        public readonly int size;
-        RenderTexture now, next;
-        readonly RenderTexture under;
+        public int size { get; private set; }
+        RenderTexture now, next, under;
         readonly Material sim, look;
         readonly CommandBuffer below = new CommandBuffer { name = "Snow from below" };
         readonly MaterialPropertyBlock block = new MaterialPropertyBlock();
@@ -39,6 +38,22 @@ namespace ShaderStudy
             foreach (var t in new[] { now, next, under }) { t.Release(); Object.DestroyImmediate(t); }
             Object.DestroyImmediate(sim);
             below.Release();
+        }
+
+        /// <summary> The same snow in textures of another size </summary>
+        public void Resize(int to)
+        {
+            if (to == size) return;
+            size = to;
+            var old = now;
+            var before = RenderTexture.active;
+            now = Make(FilterMode.Bilinear, 0); now.Create();
+            Graphics.Blit(old, now);
+            RenderTexture.active = before;
+            foreach (var t in new[] { old, next, under }) { t.Release(); Object.DestroyImmediate(t); }
+            next = Make(FilterMode.Bilinear, 0); under = Make(FilterMode.Point, 24);
+            next.Create();
+            Publish();
         }
 
         public bool Lost => !now.IsCreated();

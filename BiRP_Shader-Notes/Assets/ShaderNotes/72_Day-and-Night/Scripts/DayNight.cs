@@ -129,8 +129,8 @@ namespace ShaderStudy
             if (drag != 0) hour = (hour + drag * Time.deltaTime * (Input.GetKey(KeyCode.LeftShift) ? 0.3f : 2) + 24) % 24;
             if (Input.GetMouseButton(1))
             {
-                yaw = (yaw + Input.GetAxis("Mouse X") * 3 + 360) % 360;
-                pitch = Mathf.Clamp(pitch + Input.GetAxis("Mouse Y") * 2, -20, 80);
+                yaw = (yaw + MouseLook.X * 3 + 360) % 360;
+                pitch = Mathf.Clamp(pitch + MouseLook.Y * 2, -20, 80);
             }
             zoom = Mathf.Clamp(zoom * Mathf.Pow(0.92f, Input.mouseScrollDelta.y), 12, 75);
         }

@@ -12,18 +12,32 @@ namespace ShaderStudy
     [DefaultExecutionOrder(100)]
     public class DeepSnow : MonoBehaviour
     {
+        public enum Detail { Auto, High, Medium, Low }
+
         public Shader sim, ground, things, fur, sky, flakes, post;
         public bool rim = true, slide = true, inner = true, heightMap, heavy, decal;
         [Range(30, 70)] public float restAngle = SnowField.Rest;
         [Range(0, 4)] public float snowfall = 1;
+        [Tooltip("Auto measures the frame time and moves between the three.")] public Detail detail = Detail.Auto;
 
         public static readonly Vector3 SunDirection = new Vector3(-0.80f, 0.27f, 0.43f).normalized;
         public const float Tick = 1f / 30, FillRate = 0.0007f, HeavyRate = 0.0030f, Push = 0.65f;
         public const int History = 600;
-        const int Shells = 22, Tiles = 16, ShadowWide = 4096, ShadowTall = 2048;
+        const int Shells = 22, Tiles = 16;
         const float TileSize = 3;
 
+        // What each level of detail has: low, medium, high
+        static readonly int[] ShadowWide = { 2048, 4096, 4096 }, Blooms = { 3, 4, 5 }, ReplaySteps = { 6, 8, 12 }, Samples = { 2, 4, 4 };
+        // How much of the screen's width and height the picture is drawn at, before it is stretched over all of it
+        static readonly float[] Sharpness = { 0.7f, 0.85f, 1 };
+        static readonly int[][] ShellCount = { new[] { 8, 6, 4 }, new[] { 14, 10, 8 }, new[] { 22, 14, 10 } };   // near, middle, far
+
         Camera cam;
+        Material moverMat;
+        MeshRenderer[] shells;
+        RenderTexture still, light;
+        int level = 2, ceiling = 2, baked = -1, frames, samplesBefore;
+        float spent, settle;
         Material groundMat, thingsMat, skyMat, flakeMat, postMat;
         readonly List<Material> shellMats = new List<Material>();
         readonly List<Object> made = new List<Object>();
@@ -35,7 +49,7 @@ namespace ShaderStudy
         Mesh place, flakeFew, flakeMany;
         Texture2D noise;
         RenderTexture shadow;
-        CommandBuffer sunPass;
+        CommandBuffer sunPass, depthFirst;
         MaterialPropertyBlock skinned;
         MeshRenderer[] tiles;
         readonly Mesh[] grids = new Mesh[4];
@@ -59,7 +73,7 @@ namespace ShaderStudy
         {
             cam = GetComponent<Camera>();
             Material M(Shader s) { var m = new Material(s) { hideFlags = HideFlags.HideAndDontSave }; made.Add(m); return m; }
-            groundMat = M(ground); thingsMat = M(things); skyMat = M(sky); flakeMat = M(flakes); postMat = M(post);
+            groundMat = M(ground); groundMat.renderQueue = 2001; thingsMat = M(things); moverMat = M(things); moverMat.SetFloat("_OnStill", 1); moverMat.SetFloat("_Skinned", 0); skyMat = M(sky); flakeMat = M(flakes); postMat = M(post);
             shellMats.Clear();
             for (int i = 1; i <= Shells; i++) { var m = M(fur); m.SetFloat("_Shell", (float)i / Shells); shellMats.Add(m); }
             noise = Noise(); made.Add(noise);
@@ -68,13 +82,14 @@ namespace ShaderStudy
             place = SnowPlace.Build(obstacles); made.Add(place);
             // The last two circles are the ball and the sledge, wherever they are
             obstacles.Add(Vector3.zero); obstacles.Add(Vector3.zero);
-            fox = new SnowFox(obstacles); made.Add(fox.mesh);
+            fox = new SnowFox(obstacles); made.Add(fox.mesh); made.Add(fox.coarse);
             ball = new SnowBall(); made.Add(ball.mesh);
             sledge = new SnowSledge(); made.Add(sledge.mesh);
             Show("Place", place, thingsMat, transform: null);
             var foxMat = M(things); foxMat.SetFloat("_Skinned", 1);
             Show("Fox", fox.mesh, foxMat, null);
-            foreach (var m in shellMats) Show("Fur", fox.mesh, m, null);
+            shells = new MeshRenderer[Shells];
+            for (int i = 0; i < Shells; i++) shells[i] = Show("Fur", fox.coarse, shellMats[i], null);
             ballThing = Show("Ball", ball.mesh, thingsMat, null).transform;
             sledgeThing = Show("Sledge", sledge.mesh, thingsMat, null).transform;
 
@@ -88,14 +103,18 @@ namespace ShaderStudy
             }
             flakeFew = Flakes(3500, 1); flakeMany = Flakes(15000, 2); made.Add(flakeFew); made.Add(flakeMany);
 
-            int res = Application.platform == RuntimePlatform.WebGLPlayer || Application.isMobilePlatform ? 768 : 1024;
-            field = new SnowField(sim, thingsMat, res);
-            shadow = new RenderTexture(ShadowWide, ShadowTall, 24, SystemInfo.SupportsRenderTextureFormat(RenderTextureFormat.RFloat) ? RenderTextureFormat.RFloat : RenderTextureFormat.ARGBHalf, RenderTextureReadWrite.Linear) { filterMode = FilterMode.Point, hideFlags = HideFlags.HideAndDontSave };
+            level = !Application.isPlaying ? 2 : detail == Detail.Auto ? Guess() : 3 - (int)detail;
+            ceiling = 2; baked = -1; frames = 0; spent = 0; settle = 2;
+            field = new SnowField(sim, thingsMat, FieldSize());
+            ShadowMaps();
             sunPass = new CommandBuffer { name = "Snow shadow" };
+            depthFirst = new CommandBuffer { name = "Snow depth first" };
+            cam.AddCommandBuffer(CameraEvent.BeforeForwardOpaque, depthFirst);
             skinned = new MaterialPropertyBlock();
             RenderSettings.skybox = skyMat;
             cam.clearFlags = CameraClearFlags.Skybox; cam.allowHDR = true; cam.allowMSAA = true;
-            if (Application.isPlaying) QualitySettings.antiAliasing = 4;
+            samplesBefore = QualitySettings.antiAliasing;
+            Scale();
             Fresh();
             if (!Application.isPlaying) Run(History);
         }
@@ -103,10 +122,80 @@ namespace ShaderStudy
         void OnDisable()
         {
             field?.Release(); field = null;
-            if (shadow != null) { shadow.Release(); DestroyImmediate(shadow); }
+            if (cam != null) cam.rect = new Rect(0, 0, 1, 1);
+            if (Application.isPlaying) QualitySettings.antiAliasing = samplesBefore;
+            Free(ref shadow); Free(ref still); Free(ref light);
             sunPass?.Release();
+            if (depthFirst != null) { cam.RemoveCommandBuffer(CameraEvent.BeforeForwardOpaque, depthFirst); depthFirst.Release(); depthFirst = null; }
             foreach (var o in made) if (o != null) DestroyImmediate(o);
             made.Clear();
+        }
+
+        static void Free(ref RenderTexture t)
+        {
+            if (t != null) { t.Release(); DestroyImmediate(t); }
+            t = null;
+        }
+
+        // ------------------------------------------------------------------------------------------------ detail
+
+        // A first guess by the name of the card; the frame time corrects it
+        static int Guess()
+        {
+            string name = SystemInfo.graphicsDeviceName.ToLowerInvariant();
+            if (Application.isMobilePlatform || name.Contains("intel") || name.Contains("uhd") || name.Contains("iris")) return 0;
+            foreach (var strong in new[] { "geforce", "rtx", "radeon rx", "apple m" }) if (name.Contains(strong)) return 2;
+            // A browser often hides the name: begin light there, and step up if there is room
+            return Application.platform == RuntimePlatform.WebGLPlayer ? 0 : 1;
+        }
+
+        int FieldSize() => level == 0 ? 512 : level == 1 || Application.platform == RuntimePlatform.WebGLPlayer ? 768 : 1024;
+
+        RenderTexture Map(int wide, int tall, int depth) => new RenderTexture(wide, tall, depth, SystemInfo.SupportsRenderTextureFormat(RenderTextureFormat.RFloat) ? RenderTextureFormat.RFloat : RenderTextureFormat.ARGBHalf, RenderTextureReadWrite.Linear) { filterMode = FilterMode.Point, hideFlags = HideFlags.HideAndDontSave };
+
+        void ShadowMaps()
+        {
+            Free(ref shadow); Free(ref still);
+            shadow = Map(ShadowWide[level], ShadowWide[level] / 2, 16); still = Map(ShadowWide[level], ShadowWide[level] / 2, 24);
+            shadow.Create(); still.Create();
+            stillDrawn = false;
+        }
+
+        // Changes what is drawn and how finely. Field size and MSAA would be seen to jump: by itself the demo
+        // changes them only when the snow starts over, at once only when a level is chosen by hand
+        void SetLevel(int to, bool all)
+        {
+            level = to;
+            if (all) Refine();
+            ShadowMaps();
+            Scale();
+            baked = -1; frames = 0; spent = 0; settle = 1.5f;
+        }
+
+        void Refine()
+        {
+            field.Resize(FieldSize());
+            if (Application.isPlaying) QualitySettings.antiAliasing = Samples[level];
+        }
+
+        void Scale()
+        {
+            if (Application.isPlaying) cam.rect = new Rect(0, 0, Sharpness[level], Sharpness[level]);
+        }
+
+        // Frame time over three seconds: too slow steps down and does not come back, to spare steps up
+        void Govern()
+        {
+            if (detail != Detail.Auto) { if (level != 3 - (int)detail) SetLevel(3 - (int)detail, true); return; }
+            float dt = Time.unscaledDeltaTime;
+            if (dt > 0.6f) return;
+            if (settle > 0) { settle -= dt; return; }
+            spent += dt; frames++;
+            if (spent < 3) return;
+            float mean = spent / frames;
+            spent = 0; frames = 0;
+            if (mean > 1f / 29 && level > 0) { ceiling = level - 1; SetLevel(level - 1, false); }
+            else if (mean < 1f / 55 && level < ceiling) SetLevel(level + 1, false);
         }
 
         MeshRenderer Show(string name, Mesh mesh, Material m, Transform transform)
@@ -197,6 +286,7 @@ namespace ShaderStudy
         {
             made1 = (rim, slide, heavy);
             step = 0; owed = 0; filled = 0; held = 0;
+            Refine();
             field.Clear();
             fox.Reset(new Vector2(-4.0f, 0.9f), 130);
             ball.Reset(new Vector2(4.0f, 0.0f), 0.11f);
@@ -265,10 +355,12 @@ namespace ShaderStudy
             if (Application.isPlaying)
             {
                 // The history is run fast, a few steps each frame
-                if (step < History) Run(Mathf.Min(12, History - step));
+                if (step < History) Run(Mathf.Min(ReplaySteps[level], History - step));
                 else
                 {
-                    owed = Mathf.Min(owed + Time.deltaTime, Tick * 3);
+                    Govern();
+                    // When frames are slow the snow slows down with them, instead of costing even more
+                    owed = Mathf.Min(owed + Time.deltaTime, Tick * (level == 2 ? 2 : 1));
                     while (owed >= Tick) { Advance(Tick); owed -= Tick; }
                 }
             }
@@ -284,15 +376,33 @@ namespace ShaderStudy
             Shader.SetGlobalVector("_WindowAt", SnowPlace.WindowAt);
             Shader.SetGlobalVector("_WindowOut", SnowPlace.WindowOut);
             var eye = cam.transform.position;
+            // The nearest tiles that get the finest grid, and the second
+            float fine = level == 2 ? 6.5f : level == 1 ? 4.5f : 0, medium = level == 0 ? 7 : 11;
             for (int k = 0; k < tiles.Length; k++)
             {
                 var o = tiles[k].transform.position;
                 float dx = Mathf.Max(0, Mathf.Max(o.x - eye.x, eye.x - o.x - TileSize)), dz = Mathf.Max(0, Mathf.Max(o.z - eye.z, eye.z - o.z - TileSize));
                 float d = Mathf.Sqrt(dx * dx + dz * dz + eye.y * eye.y);
                 bool inField = o.x < SnowField.Half && o.x + TileSize > -SnowField.Half && o.z < SnowField.Half && o.z + TileSize > -SnowField.Half;
-                int level = !inField ? (d < 14 ? 2 : 3) : d < 6.5f ? 0 : d < 11 ? 1 : 2;
-                tiles[k].GetComponent<MeshFilter>().sharedMesh = grids[level];
+                int grid = !inField ? (d < 14 ? 2 : 3) : d < fine ? 0 : d < medium ? 1 : 2;
+                tiles[k].GetComponent<MeshFilter>().sharedMesh = grids[grid];
             }
+            // Fur: more shells the closer the fox is, and on the finer body only when very close
+            float far = Vector3.Distance(eye, fox.position);
+            int count = ShellCount[level][far < 2 ? 0 : far < 4 ? 1 : 2];
+            var body = level == 2 && far < 2.5f ? fox.mesh : fox.coarse;
+            for (int i = 0; i < Shells; i++)
+            {
+                shells[i].enabled = i < count;
+                if (i >= count) continue;
+                shells[i].GetComponent<MeshFilter>().sharedMesh = body;
+                shellMats[i].SetFloat("_Shell", (i + 1f) / count);
+            }
+            Shader.SetGlobalFloat("_SnowFast", level == 2 ? 0 : 1);
+            depthFirst.Clear();
+            if (level == 2) return;
+            depthFirst.DrawMesh(place, Matrix4x4.identity, thingsMat, 0, 3);
+            foreach (var t in tiles) depthFirst.DrawMesh(t.GetComponent<MeshFilter>().sharedMesh, t.localToWorldMatrix, groundMat, 0, 2);
         }
 
         void OnPreRender()
@@ -300,25 +410,62 @@ namespace ShaderStudy
             if (field == null) return;
             fox.Build();
             DrawShadow();
+            Bake();
         }
 
+        bool stillDrawn;
+
+        // The sun sees the cabin, the firs and the fence once. Every frame that picture is copied and what moves is drawn on it
         void DrawShadow()
         {
             var middle = new Vector3(0, 0, 3);
             var view = Matrix4x4.Scale(new Vector3(1, 1, -1)) * Matrix4x4.TRS(middle + SunDirection * 40, Quaternion.LookRotation(-SunDirection), Vector3.one).inverse;
             var lens = Matrix4x4.Ortho(-11, 11, -6, 6, 1, 90);
+            bool copy = (SystemInfo.copyTextureSupport & CopyTextureSupport.Basic) != 0;
             sunPass.Clear();
-            sunPass.SetRenderTarget(shadow);
-            sunPass.ClearRenderTarget(true, true, new Color(1000, 0, 0, 0));
             sunPass.SetViewProjectionMatrices(view, lens);
-            sunPass.DrawMesh(place, Matrix4x4.identity, thingsMat, 0, 1);
+            if (!stillDrawn || !copy || !still.IsCreated())
+            {
+                sunPass.SetRenderTarget(still);
+                sunPass.ClearRenderTarget(true, true, new Color(1000, 0, 0, 0));
+                sunPass.DrawMesh(place, Matrix4x4.identity, thingsMat, 0, 1);
+                stillDrawn = true;
+            }
+            if (copy) sunPass.CopyTexture(still, shadow);
+            sunPass.SetRenderTarget(shadow);
+            sunPass.ClearRenderTarget(true, !copy, new Color(1000, 0, 0, 0));
+            moverMat.SetTexture("_SnowStill", still);
+            if (!copy) sunPass.DrawMesh(place, Matrix4x4.identity, thingsMat, 0, 1);
+            moverMat.SetFloat("_OnStill", copy ? 1 : 0);
             skinned.SetFloat("_Skinned", 1);
-            sunPass.DrawMesh(fox.mesh, Matrix4x4.identity, thingsMat, 0, 1, skinned);
-            sunPass.DrawMesh(ball.mesh, ball.Matrix, thingsMat, 0, 1);
-            sunPass.DrawMesh(sledge.mesh, sledge.Matrix, thingsMat, 0, 1);
+            sunPass.DrawMesh(fox.coarse, Matrix4x4.identity, moverMat, 0, 1, skinned);
+            sunPass.DrawMesh(ball.mesh, ball.Matrix, moverMat, 0, 1);
+            sunPass.DrawMesh(sledge.mesh, sledge.Matrix, moverMat, 0, 1);
             Graphics.ExecuteCommandBuffer(sunPass);
             Shader.SetGlobalTexture("_SnowShadow", shadow);
+            Shader.SetGlobalVector("_ShadowSize", new Vector4(shadow.width, shadow.height, 0, 0));
             Shader.SetGlobalMatrix("_SnowShadowAt", lens * view);
+        }
+
+        // What the ground needs that is costly and soft, worked out once a step for each texel of the field instead of
+        // once a frame for each pixel: how much sun arrives, through how much snow, the shadow of things, the hollows
+        void Bake()
+        {
+            if (light == null || light.width != field.size)
+            {
+                Free(ref light);
+                light = new RenderTexture(field.size, field.size, 0, RenderTextureFormat.ARGBHalf, RenderTextureReadWrite.Linear) { wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
+                light.Create(); baked = -1;
+            }
+            int now = step * 8 + (decal ? 1 : 0) + (heightMap ? 2 : 0) + (inner ? 4 : 0);
+            if (now != baked || !Application.isPlaying)
+            {
+                baked = now;
+                var before = RenderTexture.active;
+                Graphics.Blit(Texture2D.blackTexture, light, groundMat, 1);
+                RenderTexture.active = before;
+            }
+            Shader.SetGlobalTexture("_SnowLight", light);
         }
 
         void OnRenderObject()
@@ -334,7 +481,7 @@ namespace ShaderStudy
         {
             var chain = new List<RenderTexture>();
             var last = from;
-            for (int i = 0; i < 5; i++)
+            for (int i = 0; i < Blooms[level]; i++)
             {
                 var next = RenderTexture.GetTemporary(Mathf.Max(1, from.width >> (i + 1)), Mathf.Max(1, from.height >> (i + 1)), 0, RenderTextureFormat.ARGBHalf, RenderTextureReadWrite.Linear);
                 Graphics.Blit(last, next, postMat, 0);
@@ -344,7 +491,26 @@ namespace ShaderStudy
             postMat.SetTexture("_Glow", chain[0]);
             postMat.SetFloat("_Map", heightMap ? 1 : 0);
             Graphics.Blit(from, to, postMat, 2);
+            if (cam.rect.width < 1) Cover(from);
             foreach (var t in chain) RenderTexture.ReleaseTemporary(t);
+        }
+
+        // Drawn smaller than the screen: the picture is developed again over all of it, past the camera's corner
+        void Cover(Texture from)
+        {
+            var before = RenderTexture.active;
+            RenderTexture.active = null;
+            GL.Viewport(new Rect(0, 0, Screen.width, Screen.height));
+            postMat.mainTexture = from;
+            postMat.SetPass(2);
+            GL.PushMatrix(); GL.LoadOrtho(); GL.Begin(GL.QUADS);
+            for (int i = 0; i < 4; i++)
+            {
+                float x = i == 1 || i == 2 ? 1 : 0, y = i < 2 ? 0 : 1;
+                GL.TexCoord2(x, y); GL.Vertex3(x, y, 0);
+            }
+            GL.End(); GL.PopMatrix();
+            RenderTexture.active = before;
         }
 
         // ------------------------------------------------------------------------------------------------ hands
@@ -380,7 +546,7 @@ namespace ShaderStudy
         public void Press(Vector2 pixel)
         {
             if (Replaying || OnPanel(pixel)) return;
-            var ray = cam.ScreenPointToRay(pixel);
+            var ray = Ray(pixel);
             bool hit = OnLand(ray, out var at);
             float along = Vector3.Dot(ball.position - ray.origin, ray.direction);
             if (along > 0 && Vector3.Distance(ray.GetPoint(along), ball.position) < ball.radius + 0.07f) held = 1;
@@ -390,17 +556,20 @@ namespace ShaderStudy
             if (held == 2) hand = new Vector2(sledge.position.x, sledge.position.z);
         }
 
+        // From a pixel of the screen, though the camera may draw fewer
+        Ray Ray(Vector2 pixel) => cam.ViewportPointToRay(new Vector3(pixel.x / Screen.width, pixel.y / Screen.height, 0));
+
         /// <summary> What is held goes towards the point of the snow under the pointer </summary>
         public void Drag(Vector2 pixel)
         {
-            if (held != 0 && OnLand(cam.ScreenPointToRay(pixel), out var p)) hand = Vector2.ClampMagnitude(new Vector2(p.x, p.z), 5.3f);
+            if (held != 0 && OnLand(Ray(pixel), out var p)) hand = Vector2.ClampMagnitude(new Vector2(p.x, p.z), 5.3f);
         }
 
         void OnGUI()
         {
             if (!Application.isPlaying) return;
             Vector2 screen = DemoUI.BeginScaled();
-            panel = new Rect(screen.x - 314, 14, 300, 190);
+            panel = new Rect(screen.x - 314, 14, 300, 244);
             GUILayout.BeginArea(panel, DemoUI.PanelStyle);
             GUILayout.Label(Replaying ? "Walking the snow in..." : "The snow", DemoUI.H2);
             GUILayout.Space(8);
@@ -408,6 +577,16 @@ namespace ShaderStudy
             restAngle = Slider("Rest angle", restAngle, 30, 70, restAngle.ToString("0") + "°");
             GUILayout.Space(6);
             GUILayout.Label("Click the snow: the fox walks there\nDrag the ball or the sledge", DemoUI.Small);
+            GUILayout.Space(8);
+            GUILayout.Label("Detail: " + (level == 2 ? "high" : level == 1 ? "medium" : "low") + (detail == Detail.Auto ? " (auto)" : ""), DemoUI.Small);
+            GUILayout.BeginHorizontal();
+            foreach (Detail choice in System.Enum.GetValues(typeof(Detail)))
+                if (GUILayout.Button(choice.ToString(), choice == detail ? DemoUI.ChipOnStyle : DemoUI.ChipStyle) && choice != detail)
+                {
+                    detail = choice; ceiling = 2;
+                    if (choice == Detail.Auto) { frames = 0; spent = 0; settle = 0; }
+                }
+            GUILayout.EndHorizontal();
             GUILayout.Space(8);
             if (GUILayout.Button("Fresh snow", DemoUI.ButtonStyle, GUILayout.Height(28))) Fresh();
             GUILayout.EndArea();

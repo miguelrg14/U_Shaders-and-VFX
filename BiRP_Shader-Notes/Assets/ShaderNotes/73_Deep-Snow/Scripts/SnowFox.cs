@@ -16,6 +16,8 @@ namespace ShaderStudy
         public float yaw;
         public Vector2? target;
         public readonly Mesh mesh;
+        /// <summary> The same body with fewer points, for the shells of fur and for its shadow </summary>
+        public readonly Mesh coarse;
         readonly List<Vector3> obstacles;
         System.Random random;
 
@@ -31,7 +33,8 @@ namespace ShaderStudy
         public SnowFox(List<Vector3> obstacles)
         {
             this.obstacles = obstacles;
-            mesh = SnowFoxShape.Build();
+            mesh = SnowFoxShape.Build(0.0055f, true);
+            coarse = SnowFoxShape.Build(0.0105f, false);
             // Rear left, fore left, rear right, fore right: the order of a walk
             for (int i = 0; i < 4; i++)
             {
