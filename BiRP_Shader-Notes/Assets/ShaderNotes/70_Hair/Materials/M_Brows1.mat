@@ -16,7 +16,7 @@ Material:
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0
-  m_CustomRenderQueue: -1
+  m_CustomRenderQueue: 3000
   stringTagMap: {}
   disabledShaderPasses: []
   m_LockedProperties: 
@@ -25,9 +25,12 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
+    - _Depth: 0
+    - _From: 5
     - _Kind: 2
     - _Oily: 0.5
     - _Scalp: 0
+    - _To: 10
     m_Colors:
     - _Color: {r: 0.27450982, g: 0.18039216, b: 0.13333334, a: 1}
     - _Flush: {r: 0.72, g: 0.36, b: 0.33, a: 1}

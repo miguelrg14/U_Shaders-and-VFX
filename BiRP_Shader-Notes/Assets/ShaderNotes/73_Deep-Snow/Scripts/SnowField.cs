@@ -64,7 +64,7 @@ namespace ShaderStudy
         }
 
         /// <summary> What is in the way, seen from under the ground: the depth test keeps the lowest point </summary>
-        public void Look(Mesh[] meshes, Matrix4x4[] places, bool[] keeps)
+        public void Look(Mesh[] meshes, Matrix4x4[] places, bool[] keeps, int skinned = -1)
         {
             var view = new Matrix4x4(new Vector4(1, 0, 0, 0), new Vector4(0, 0, -1, 0), new Vector4(0, 1, 0, 0), new Vector4(0, 0, -2, 1));
             below.Clear();
@@ -76,6 +76,7 @@ namespace ShaderStudy
             for (int i = 0; i < meshes.Length; i++)
             {
                 block.SetFloat("_Taker", keeps[i] ? 1 : 0);
+                block.SetFloat("_Skinned", i == skinned ? 1 : 0);
                 below.DrawMesh(meshes[i], places[i], look, 0, passIndex, block);
             }
             Graphics.ExecuteCommandBuffer(below);

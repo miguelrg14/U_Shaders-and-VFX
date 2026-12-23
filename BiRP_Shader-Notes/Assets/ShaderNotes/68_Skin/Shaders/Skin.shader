@@ -9,6 +9,10 @@ Shader "ShaderStudy/Skin"
         _Kind ("0 skin, 1 eye, 2 brow", Float) = 0
         [Toggle] _Scalp ("Hair grows on it", Float) = 0
         _Oily ("Oily", Range(0, 1)) = 0.5
+        // Brows and lashes are blended over the skin: source 5, destination 10, no depth written
+        [HideInInspector] _From ("", Float) = 1
+        [HideInInspector] _To ("", Float) = 0
+        [HideInInspector] _Depth ("", Float) = 1
     }
     SubShader
     {
@@ -16,6 +20,8 @@ Shader "ShaderStudy/Skin"
         Pass
         {
             Tags { "LightMode" = "ForwardBase" }
+            Blend [_From] [_To]
+            ZWrite [_Depth]
             CGPROGRAM
             #pragma vertex vert
             #pragma fragment frag
@@ -27,9 +33,10 @@ Shader "ShaderStudy/Skin"
             #include "SkinCommon.cginc"
             float4 _Color, _Flush, _SkinBack, _HairTint, _HairMiddle, _HairRadii, _SkinBackColor;
             float _Kind, _Oily, _Scalp, _SkinView, _SkinLut, _SkinThrough;
+            float4 _SkinFill;
             sampler2D _SkinTable;
-            struct appdata { float4 vertex : POSITION; float3 normal : NORMAL; float4 color : COLOR; };
-            struct v2f { float4 pos : SV_POSITION; float3 n : TEXCOORD0; float3 at : TEXCOORD1; float3 local : TEXCOORD2; float4 color : COLOR; SHADOW_COORDS(3) };
+            struct appdata { float4 vertex : POSITION; float3 normal : NORMAL; float4 color : COLOR; float3 aside : TEXCOORD0; };
+            struct v2f { float4 pos : SV_POSITION; float3 n : TEXCOORD0; float3 at : TEXCOORD1; float3 local : TEXCOORD2; float4 color : COLOR; SHADOW_COORDS(3) float cover : TEXCOORD4; };
 
             v2f vert(appdata v)
             {
@@ -40,6 +47,17 @@ Shader "ShaderStudy/Skin"
                 o.local = v.vertex.xyz;
                 o.color = v.color;
                 TRANSFER_SHADOW(o)
+                o.cover = 1;
+                // A hair of a brow or a lash thinner than a pixel is drawn a pixel wide and let through in the same measure
+                if (_Kind > 1.5 && dot(v.aside, v.aside) > 0)
+                {
+                    float3 aside = mul((float3x3)unity_ObjectToWorld, v.aside), middle = o.at - aside;
+                    float wide = 2 * length(aside), pixel = 2 * length(_WorldSpaceCameraPos - middle) / (unity_CameraProjection._m11 * _ScreenParams.y);
+                    float drawn = max(wide, pixel * 1.1);
+                    o.cover = wide / drawn;
+                    o.at = middle + aside * (drawn / wide);
+                    o.pos = mul(UNITY_MATRIX_VP, float4(o.at, 1));
+                }
                 return o;
             }
 
@@ -74,7 +92,7 @@ Shader "ShaderStudy/Skin"
                     float3 room = _Kind < 1.5 ? float3(0.25, 0.22, 0.2) + key * 0.14 * saturate(dot(n, v)) : sky / max(open, 0.1);
                     float3 lit = c * (key * saturate(dot(n, l)) * shadow + back * saturate(dot(n, b)) + room);
                     if (_Kind < 1.5) lit += pow(saturate(dot(n, normalize(l + v))), 900) * 14 * key + pow(saturate(dot(n, normalize(b + v))), 500) * 3 * back + 0.05 * pow(1 - saturate(dot(n, v)), 4);
-                    return float4(Shown(_SkinView > 0.5 ? c * 0.1 : lit), 1);
+                    return float4(Shown(_SkinView > 0.5 ? c * 0.1 : lit), saturate(i.cover * 1.25));
                 }
                 float mm = i.color.r * 40, curved = i.color.g * MOST_CURVED;
                 // Pores: only seen in the shine, since the light inside blurs them
@@ -101,7 +119,8 @@ Shader "ShaderStudy/Skin"
                 float3 softBack = _SkinLut > 0.5 ? tex2D(_SkinTable, float2(dot(n, b) * 0.5 + 0.5, i.color.g)).rgb : saturate(dot(n, b)).xxx;
                 // Red gets further into a shadow than the rest
                 float3 edge = _SkinLut > 0.5 ? float3(sqrt(shadow), shadow, shadow) : shadow.xxx;
-                float3 diffuse = key * soft * edge + back * softBack * open + sky;
+                // A broad light from where one looks, which softens the shadows of the lamp
+                float3 diffuse = key * soft * edge + back * softBack * open + sky + _SkinFill.rgb * (0.45 + 0.55 * saturate(dot(n, v))) * open;
                 float3 cross = 0.24 * lerp(0.25, 1, open) * _SkinThrough * smoothstep(1, 0.75, i.color.r) * Through(mm * 0.08) * (key * saturate(0.3 - dot(n, l)) + back * saturate(0.3 - dot(n, b)));
                 // The lamp behind casts no shadow map: the head hides it from the face, or it would draw bright lines on nose and brows
                 float hidden = 0.85 * smoothstep(0.3, 0.75, i.local.z);

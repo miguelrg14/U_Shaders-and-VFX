@@ -1076,6 +1076,7 @@ MonoBehaviour:
   lamp: {r: 1, g: 0.86, b: 0.7, a: 1}
   strength: 3.2
   turnsPerMinute: 5
+  fill: {r: 0, g: 0, b: 0, a: 1}
 --- !u!114 &1052977813
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1095,6 +1096,7 @@ MonoBehaviour:
   lamp: {r: 1, g: 0.86, b: 0.7, a: 1}
   strength: 3.2
   turnsPerMinute: 5
+  fill: {r: 0, g: 0, b: 0, a: 1}
 --- !u!114 &1052977814
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1114,6 +1116,7 @@ MonoBehaviour:
   lamp: {r: 1, g: 0.86, b: 0.7, a: 1}
   strength: 3.2
   turnsPerMinute: 5
+  fill: {r: 0, g: 0, b: 0, a: 1}
 --- !u!114 &1052977815
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1133,6 +1136,7 @@ MonoBehaviour:
   lamp: {r: 1, g: 0.86, b: 0.7, a: 1}
   strength: 3.2
   turnsPerMinute: 5
+  fill: {r: 0, g: 0, b: 0, a: 1}
 --- !u!114 &1052977816
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1152,6 +1156,7 @@ MonoBehaviour:
   lamp: {r: 1, g: 0.86, b: 0.7, a: 1}
   strength: 3.2
   turnsPerMinute: 5
+  fill: {r: 0, g: 0, b: 0, a: 1}
 --- !u!114 &1052977817
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1171,6 +1176,7 @@ MonoBehaviour:
   lamp: {r: 1, g: 0.86, b: 0.7, a: 1}
   strength: 3.2
   turnsPerMinute: 5
+  fill: {r: 0, g: 0, b: 0, a: 1}
 --- !u!114 &1052977818
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1231,7 +1237,7 @@ Camera:
     height: 1
   near clip plane: 0.1
   far clip plane: 90
-  field of view: 34
+  field of view: 37.5
   orthographic: 0
   orthographic size: 5
   m_Depth: 0

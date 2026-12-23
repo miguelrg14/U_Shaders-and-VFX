@@ -206,7 +206,7 @@ namespace ShaderStudy
                     for (int k = 1; k <= pieces; k++)
                     {
                         float t = (float)k / pieces, free = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.6f, -1.2f, path[k].y)), w = wave * 0.55f * free * (0.6f + 0.8f * turn.y), a = path[k].y * 4.2f + turn.x * 0.5f;
-                        Vector3 move = toLock * (0.5f * t * t) + new Vector3(Mathf.Sin(a) * w, 0f, Mathf.Cos(a) * w) + new Vector3(chance - 0.5f, 0f, Mathf.Repeat(chance * 7f, 1f) - 0.5f) * (0.08f * t);
+                        Vector3 move = toLock * (0.36f * t * t) + new Vector3(Mathf.Sin(a) * w, 0f, Mathf.Cos(a) * w) + new Vector3(chance - 0.5f, 0f, Mathf.Repeat(chance * 7f, 1f) - 0.5f) * (0.08f * t);
                         move.y *= 0.3f;
                         path[k] = OffFace(Out(path[k] + move * Mathf.Min(1f, t * 2f), lift * 0.6f, 0f), side);
                     }

@@ -6,7 +6,7 @@
 
 ## Notes
 
-Seven thousand strands, each a ribbon that turns to the camera. A strand is like a glass fibre with colour inside, and light leaves it in three ways:
+Eleven thousand strands, each a ribbon that turns to the camera. A strand is like a glass fibre with colour inside, and light leaves it in three ways:
 
 1. **R**: it bounces off the scales outside. White, and moved towards the root because the scales are tilted.
 2. **TT**: it crosses the strand. Hair against a lamp glows.
@@ -29,7 +29,8 @@ Tab / 1-9: switch what is shown
 ## Implementation notes
 
 - Strands start anywhere on the scalp with the same chance by area. They leave from a parting, fall and are kept outside the shape of the head, which is measured from its mesh. Neighbours gather in 260 locks.
-- A ribbon is never thinner than 0.7 pixels; thinner ones would break into dots.
+- A ribbon is never drawn thinner than 1.2 pixels. A thinner strand, and each tip, covers only part of the samples of a pixel (alpha to coverage), so it fades instead of breaking into dots.
+- A broad light from the side of the camera softens the shadows on the face.
 - There is no shadow map. How deep a strand lies is known when it grows, and the head shades as an egg would: enough for hair that keeps its shape.
 - The hair moves with the wind but it is not simulated. It does not collide.
 - The skin under it is painted with the colour of the hair, so that the scalp does not show.

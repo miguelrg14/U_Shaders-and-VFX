@@ -5,8 +5,8 @@ Shader "Hidden/ShaderStudy/SnowThings"
     CGINCLUDE
     #include "Snow.cginc"
 
-    struct appdata { float4 vertex : POSITION; float3 normal : NORMAL; float4 colour : COLOR; float2 uv : TEXCOORD0; float2 fur : TEXCOORD1; };
-    struct v2f { float4 pos : SV_POSITION; float3 wp : TEXCOORD0; float3 n : TEXCOORD1; float4 colour : COLOR; float2 uv : TEXCOORD2; float2 fur : TEXCOORD3; };
+    struct appdata { float4 vertex : POSITION; float3 normal : NORMAL; float4 colour : COLOR; float2 uv : TEXCOORD0; float3 fur : TEXCOORD1; float3 bone : TEXCOORD2; float3 weight : TEXCOORD3; };
+    struct v2f { float4 pos : SV_POSITION; float3 wp : TEXCOORD0; float3 n : TEXCOORD1; float4 colour : COLOR; float2 uv : TEXCOORD2; float3 fur : TEXCOORD3; float3 rest : TEXCOORD4; };
 
     float _Taker;
 
@@ -15,6 +15,8 @@ Shader "Hidden/ShaderStudy/SnowThings"
         v2f o;
         float3 n = UnityObjectToWorldNormal(v.normal);
         float3 wp = mul(unity_ObjectToWorld, v.vertex).xyz;
+        if (_Skinned > 0.5) { wp = v.vertex.xyz; n = v.normal; Skin(wp, n, v.bone, v.weight); }
+        o.rest = v.vertex.xyz;
         o.wp = wp; o.n = n; o.colour = v.colour; o.uv = v.uv; o.fur = v.fur;
         o.pos = mul(UNITY_MATRIX_VP, float4(wp, 1));
         return o;
@@ -46,8 +48,17 @@ Shader "Hidden/ShaderStudy/SnowThings"
         if (kind == 6.0)
         {
             float3 h = normalize(l + v);
+            // The fox's eye: amber, darker at the rim, with an upright pupil. fur holds where on the ball the point is
+            if (_Skinned > 0.5 && base.r > 0.3)
+            {
+                float2 q = i.fur.xy;
+                float pupil = smoothstep(1.15, 0.85, length(q / float2(0.17, 0.62)));
+                base *= (1.25 - 0.8 * smoothstep(0.35, 1.0, length(q))) * (1.0 - 0.5 * saturate(q.y));
+                base = lerp(base, float3(0.006, 0.004, 0.003), pupil);
+                shadow = lerp(1.0, shadow, 0.5);
+            }
             float3 c = base * (Ambient(n) + SUN * saturate(dot(n, l)) * 0.3 * shadow);
-            c += float3(3, 3, 3) * pow(saturate(dot(n, normalize(v + float3(-0.25, 0.6, 0.1)))), 90.0);
+            c += float3(3, 3, 3) * pow(saturate(dot(n, normalize(v + float3(-0.25, 0.6, 0.1)))), _Skinned > 0.5 ? 260.0 : 90.0);
             return float4(c + SUN * pow(saturate(dot(n, h)), 120.0) * shadow, 1);
         }
 
@@ -58,8 +69,8 @@ Shader "Hidden/ShaderStudy/SnowThings"
         base *= 1.0 + needle * (noise.a - 0.5) * 0.9 * step(0.0, i.uv.y);
 
         // Hairs on the skin itself, longer than wide
-        float streaks = tex2D(_SnowNoise, i.fur * float2(2.5, 11.0)).b + tex2D(_SnowNoise, i.fur * float2(7.0, 29.0) + 0.3).a - 0.8;
-        base *= 1.0 + fur * streaks * 0.75;
+        float streaks = tex2D(_SnowNoise, float2(i.rest.z * 2.0, (i.rest.y + i.rest.x) * 11.0)).b + tex2D(_SnowNoise, float2(i.rest.z * 6.0 + 0.3, (i.rest.y - i.rest.x) * 27.0)).a - 0.8;
+        base *= 1.0 + fur * streaks * 0.55;
         float ndl = dot(n, l);
         float soft = fur * 0.45 + needle * 0.5;
         float wrap = saturate((ndl + soft) / (1.0 + soft));

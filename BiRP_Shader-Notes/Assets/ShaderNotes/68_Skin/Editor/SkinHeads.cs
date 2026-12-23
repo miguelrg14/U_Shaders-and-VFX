@@ -13,11 +13,11 @@ namespace ShaderStudy.SkinSculpting
     public static class SkinHeads
     {
         const string Models = "Assets/ShaderNotes/68_Skin/Models/";
-        static void Fill(string name, List<Vector3> p, List<Vector3> n, Color[] c, List<int> t)
+        static void Fill(string name, List<Vector3> p, List<Vector3> n, Color[] c, List<int> t, List<Vector3> aside = null)
         {
             var m = AssetDatabase.LoadAssetAtPath<Mesh>(Models + name + ".asset");
             m.Clear(); m.indexFormat = p.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16;
-            m.SetVertices(p.Select(x => x / 10).ToList()); m.SetNormals(n); m.SetColors(c.Select(x => (Color32)x).ToArray()); m.SetTriangles(t, 0); m.RecalculateBounds();
+            m.SetVertices(p.Select(x => x / 10).ToList()); m.SetNormals(n); m.SetColors(c.Select(x => (Color32)x).ToArray()); m.SetTriangles(t, 0); if (aside != null) m.SetUVs(0, aside.Select(x => x / 10).ToList()); m.RecalculateBounds();
             EditorUtility.SetDirty(m); Debug.Log($"{name}: {p.Count} points, {t.Count / 3} triangles, {m.bounds}");
         }
         static float S(float a, float b, float x) { float t = Mathf.Clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); }
@@ -79,7 +79,7 @@ namespace ShaderStudy.SkinSculpting
                 for (int pass = 0; pass < 2; pass++) { var r = col.Select((c, i) => near[i].Count == 0 ? c.r : (c.r + near[i].Average(q => col[q].r)) / 2).ToArray(); for (int i = 0; i < col.Length; i++) col[i].r = r[i]; }
                 Fill("Head_" + (k + 1), s.Points, s.Normals, col, s.Triangles);
                 var eyes = sc.Eyes(); Fill("Eyes_" + (k + 1), eyes.Points, eyes.Normals, eyes.Colours.Select(c => new Color(c.x, c.y, c.z)).ToArray(), eyes.Triangles);
-                var brows = sc.Brows(); Fill("Brows_" + (k + 1), brows.Points, brows.Normals, brows.Colours.Select(c => new Color(c.x, c.y, c.z)).ToArray(), brows.Triangles);
+                var brows = sc.Brows(); Fill("Brows_" + (k + 1), brows.Points, brows.Normals, brows.Colours.Select(c => new Color(c.x, c.y, c.z)).ToArray(), brows.Triangles, brows.Aside);
             }
             AssetDatabase.SaveAssets();
         }
@@ -418,6 +418,8 @@ namespace ShaderStudy.SkinSculpting
     {
         public readonly List<Vector3> Points = new List<Vector3>(), Normals = new List<Vector3>(), Colours = new List<Vector3>();
         public readonly List<int> Triangles = new List<int>();
+        /// <summary> Of strands: from their middle line to the point, so that the shader can widen them </summary>
+        public readonly List<Vector3> Aside = new List<Vector3>();
     }
 
     // Eyes, brows and lashes
@@ -491,7 +493,7 @@ namespace ShaderStudy.SkinSculpting
                 var along = (at[Mathf.Min(count - 1, i + 1)] - at[Mathf.Max(0, i - 1)]).normalized;
                 var side = Vector3.Cross(n[i], along).normalized;
                 float w = width * 0.5f * (1 - 0.8f * i / (count - 1f));
-                foreach (var e in new[] { -1f, 1f }) { var p = at[i] + side * (w * e); s.Points.Add(V(p.x * mirror, p.y, p.z)); s.Normals.Add(V(n[i].x * mirror, n[i].y, n[i].z)); s.Colours.Add(Vector3.one * tone); }
+                foreach (var e in new[] { -1f, 1f }) { var p = at[i] + side * (w * e); s.Points.Add(V(p.x * mirror, p.y, p.z)); s.Normals.Add(V(n[i].x * mirror, n[i].y, n[i].z)); s.Colours.Add(Vector3.one * tone); var o = side * (w * e); s.Aside.Add(V(o.x * mirror, o.y, o.z)); }
                 if (i == 0) continue;
                 int a = first + 2 * i - 2;
                 // both faces, so that a hair is seen from anywhere

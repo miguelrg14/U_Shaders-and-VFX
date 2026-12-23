@@ -36,6 +36,8 @@ Tab / 1-9: switch what is shown
 - Only ears and the sides of the nose let light through. Lids and lips let nothing through: there is an eye or teeth behind.
 - The spreading of light is a sum of six bells per colour, fitted to measured skin.
 - The lamp behind casts no shadows.
+- Brows and lashes thinner than a pixel are widened to a pixel and blended over the skin in the same measure.
+- While the info panel is open, the view moves so that the three heads are in the free part of the screen.
 
 ## References
 

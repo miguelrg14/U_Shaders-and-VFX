@@ -12,6 +12,8 @@ Shader "ShaderStudy/Hair"
         Pass
         {
             Tags { "LightMode" = "ForwardBase" }
+            // The samples of each pixel that a strand covers: thin ones fade instead of breaking
+            AlphaToMask On
             CGPROGRAM
             #pragma vertex vert
             #pragma fragment frag
@@ -24,7 +26,7 @@ Shader "ShaderStudy/Hair"
             float _Thick, _HairView, _HairWind;
             // Along the strand in the normal; uv: from root to tip, side; uv2: chance, depth among the others (1 outside)
             struct appdata { float4 vertex : POSITION; float3 along : NORMAL; float2 uv : TEXCOORD0; float2 uv2 : TEXCOORD1; };
-            struct v2f { float4 pos : SV_POSITION; float3 t : TEXCOORD0; float3 at : TEXCOORD1; float4 uv : TEXCOORD2; };
+            struct v2f { float4 pos : SV_POSITION; float3 t : TEXCOORD0; float3 at : TEXCOORD1; float4 uv : TEXCOORD2; float cover : TEXCOORD3; };
 
             float3 Decode(float3 c) { return c * (c * (c * 0.305306011 + 0.682171111) + 0.012522878); }
             float3 Shown(float3 c) { c = saturate(c * (2.51 * c + 0.03) / (c * (2.43 * c + 0.59) + 0.14)); return max(1.055 * pow(c, 0.416666667) - 0.055, 0); }
@@ -37,9 +39,10 @@ Shader "ShaderStudy/Hair"
                 // Wind: slow gusts that move locks together, and a quiver of each strand
                 float gust = 0.5 + 0.5 * sin(now * 0.9 + p.x * 0.5);
                 p += free * _HairWind * (float3(0.16 * gust, 0, 0.05) + 0.05 * float3(sin(now * 2.3 + p.y * 1.4 + p.z), 0, cos(now * 1.9 + p.y * 1.7 + p.x)) + 0.012 * sin(now * 6 + v.uv2.x * 40));
-                // A ribbon turned to the camera, never thinner than a pixel
+                // A ribbon turned to the camera, never thinner than a pixel and a bit: a thinner strand covers only part of it
                 float3 eye = _WorldSpaceCameraPos - p, side = normalize(cross(t, eye));
-                float pixel = 2 * length(eye) / (unity_CameraProjection._m11 * _ScreenParams.y), wide = max(_Thick * (1 - 0.75 * v.uv.x), pixel * 0.7);
+                float pixel = 2 * length(eye) / (unity_CameraProjection._m11 * _ScreenParams.y), own = _Thick * (1 - 0.75 * v.uv.x), wide = max(own, pixel * 1.2);
+                o.cover = own / wide * saturate((1 - v.uv.x) * 5 + 0.15);
                 p += side * v.uv.y * wide * 0.5;
                 o.pos = mul(UNITY_MATRIX_VP, float4(p, 1));
                 o.t = t; o.at = p; o.uv = float4(v.uv, v.uv2);
@@ -105,7 +108,9 @@ Shader "ShaderStudy/Hair"
                     c += sqrt(color) * pow(color / max(max(color.r, color.g), color.b), 1 - open) * color * 1.1 * (key * saturate(dot(soft, l) * 0.6 + 0.4) * open + back * saturate(dot(soft, b) * 0.6 + 0.4) * openBack);
                     c += color * sky * 1.6;
                 }
-                return float4(Shown(c), 1);
+                // Dithered, or every strand would cover the same samples of a pixel
+                float dither = frac(sin(dot(i.pos.xy + chance * 91, float2(12.9898, 78.233))) * 43758.5453) - 0.5;
+                return float4(Shown(c), saturate(i.cover * 1.2 + dither * 0.25));
             }
             ENDCG
         }

@@ -18,10 +18,28 @@ namespace ShaderStudy
         [Tooltip("The lamp behind: colour, and how fast it goes from side to side.")]
         public Color lamp = new Color(1f, 0.86f, 0.7f);
         public float strength = 3.2f, turnsPerMinute = 5f;
+        [Tooltip("A broad light from the side of the camera.")]
+        public Color fill = Color.black;
 
         private static RenderTexture table;
 
         private void OnEnable() => Show();
+        private void OnDisable() => GetComponent<Camera>().ResetProjectionMatrix();
+
+        // With the info panel open, the middle of the view moves to the middle of the screen that the panels leave free:
+        // right of the info panel and above the one of variants
+        private void OnPreCull()
+        {
+            var cam = GetComponent<Camera>();
+            cam.ResetProjectionMatrix();
+            var info = FindFirstObjectByType<DemoInfo>();
+            if (!Application.isPlaying || info == null || !info.showPanel) return;
+            var shifted = cam.projectionMatrix;
+            float scale = Mathf.Max(1f, Screen.height / 1000f);
+            shifted[0, 2] -= info.PanelRect.xMax * scale / Screen.width;
+            shifted[1, 2] -= DemoInfo.BottomLeftReserved * scale / Screen.height;
+            cam.projectionMatrix = shifted;
+        }
         private void OnValidate() { if (isActiveAndEnabled) Show(); }
 
         private void Update()
@@ -40,6 +58,7 @@ namespace ShaderStudy
             Shader.SetGlobalFloat("_SkinView", (float)view);
             Shader.SetGlobalFloat("_SkinLut", spread ? 1f : 0f);
             Shader.SetGlobalFloat("_SkinThrough", through ? 1f : 0f);
+            Shader.SetGlobalVector("_SkinFill", (Vector4)fill.linear);
         }
 
         private void Bake()

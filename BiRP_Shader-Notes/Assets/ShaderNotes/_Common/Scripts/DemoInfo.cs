@@ -36,6 +36,10 @@ namespace ShaderStudy
         /// <summary>Space a bottom-left panel (e.g. the variant switcher) takes; the info panel stays above it.</summary>
         public static float BottomLeftReserved;
 
+        /// <summary>Where the info panel and the navigation bar are drawn, in the units of DemoUI.BeginScaled: a click there is not for the scene.</summary>
+        public Rect PanelRect { get; private set; }
+        public Rect NavigationRect { get; private set; }
+
         // Runs before the other scripts of the scene, so in a desktop-only scene they never start
         private void Awake()
         {
@@ -84,6 +88,7 @@ namespace ShaderStudy
 
             if (!showPanel)
             {
+                PanelRect = new Rect(Margin, Margin, 120, 32);
                 if (GUI.Button(new Rect(Margin, Margin, 120, 32), "Info  <color=" + DemoUI.MutedHex + ">H</color>", DemoUI.ButtonStyle))
                     showPanel = true;
                 return;
@@ -94,7 +99,8 @@ namespace ShaderStudy
             float inner = width - DemoUI.PanelStyle.padding.horizontal;
             float height = Mathf.Min(maxHeight, DemoUI.PanelStyle.padding.vertical + ContentHeight(inner));
 
-            GUILayout.BeginArea(new Rect(Margin, Margin, width, height), DemoUI.PanelStyle);
+            PanelRect = new Rect(Margin, Margin, width, height);
+            GUILayout.BeginArea(PanelRect, DemoUI.PanelStyle);
 
             GUILayout.BeginHorizontal();
             GUILayout.Label(title, new GUIStyle(DemoUI.H2) { wordWrap = true }, GUILayout.Width(inner - 34));
@@ -202,6 +208,7 @@ namespace ShaderStudy
             const float buttonW = 92f, menuW = 86f, labelW = 62f, pad = 7f;
             float width = buttonW * 2 + menuW + labelW + pad * 2 + 8f;
             Rect bar = new Rect(screen.x - width - Margin, screen.y - NavHeight - Margin, width, NavHeight);
+            NavigationRect = bar;
             GUI.Box(bar, GUIContent.none, DemoUI.PanelStyle);
 
             float x = bar.x + pad, y = bar.y + pad, h = NavHeight - pad * 2;

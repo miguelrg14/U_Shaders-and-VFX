@@ -13,6 +13,17 @@ float4 _SunDir, _WindowAt, _WindowOut;
 
 #define SUN (float3(1.0, 0.52, 0.22) * 3.4)
 
+// The fox is sculpted standing still; its bones take it from there to where it is
+float4x4 _FoxBones[23];
+float _Skinned;
+
+void Skin(inout float3 p, inout float3 n, float3 bone, float3 weight)
+{
+    float4x4 m = _FoxBones[(int)(bone.x + 0.5)] * weight.x + _FoxBones[(int)(bone.y + 0.5)] * weight.y + _FoxBones[(int)(bone.z + 0.5)] * weight.z;
+    p = mul(m, float4(p, 1)).xyz;
+    n = normalize(mul((float3x3)m, n));
+}
+
 // The same formula is in SnowPlace.Land, in C#
 float Land(float2 p)
 {
@@ -49,7 +60,7 @@ float3 Sky(float3 d)
 // Light of the sky and of the lit snow around, for a face turned to n
 float3 Ambient(float3 n)
 {
-    float3 c = lerp(float3(0.34, 0.34, 0.44), float3(0.20, 0.36, 0.72), n.y * 0.5 + 0.5);
+    float3 c = lerp(float3(0.34, 0.34, 0.44), float3(0.27, 0.37, 0.58), n.y * 0.5 + 0.5);
     float s = saturate(dot(n.xz, normalize(_SunDir.xz)));
     return c + float3(0.16, 0.07, 0.02) * s * (1.0 - abs(n.y));
 }
@@ -132,7 +143,7 @@ float3 SnowColour(float3 wp, float3 n, float shadow, float cavity)
     float3 l = _SunDir.xyz;
     float wrap = saturate((dot(n, l) + 0.25) / 1.25);
     float3 c = float3(0.86, 0.88, 0.92) * (SUN * 0.55 * wrap * shadow + Ambient(n) * (1.0 - cavity * 0.4));
-    c += float3(0.05, 0.14, 0.32) * (1.0 - shadow * wrap) * _SnowFlags.x * 0.55;
+    c += float3(0.07, 0.11, 0.19) * (1.0 - shadow * wrap) * _SnowFlags.x * 0.55;
     c += SUN * Sparkle(float3(wp.x + wp.y, wp.y, wp.z + wp.y * 0.7), normalize(l + v)) * shadow * 3.0;
     return c + WindowLight(wp, n) * 0.6;
 }

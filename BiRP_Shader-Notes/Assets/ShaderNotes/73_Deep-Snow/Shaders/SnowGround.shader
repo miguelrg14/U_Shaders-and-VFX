@@ -111,9 +111,9 @@ Shader "Hidden/ShaderStudy/SnowGround"
                 // Light that went in somewhere else and comes out here: red is taken up first, so what is left is blue.
                 // The longer the way through the snow, the deeper the blue
                 float dim = saturate(1.0 - wrap * shadow * 2.5);
-                float3 through = exp(-float3(34.0, 15.0, 6.0) * (sun.y * 0.8 + 0.022 + max(0.0, -s.r) * 0.4));
+                float3 through = exp(-float3(26.0, 16.0, 9.5) * (sun.y * 0.8 + 0.022 + max(0.0, -s.r) * 0.4));
                 c += SUN * through * (dim * obj * 0.07 * saturate(cavity + sun.y * 10.0)) * inner;
-                c *= lerp(float3(1, 1, 1), float3(0.78, 0.91, 1.02), saturate(cavity * dim * 1.2) * inner);
+                c *= lerp(float3(1, 1, 1), float3(0.83, 0.91, 0.99), saturate(cavity * dim * 1.2) * inner);
 
                 c *= 1.0 + toes * float3(0.22, 0.17, 0.09);
 

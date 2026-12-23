@@ -16,7 +16,7 @@ A clearing at low sun, and snow that sinks under whatever walks on it. A fox wan
 6. **New snow** fills the hollows first, a millimetre at a time (less than that is lost in a half float).
 7. **Light.** The height field casts its own soft shadows (a march of 22 steps to the sun). Inside prints and behind rims, light that has gone through snow comes out blue, because snow takes up red first. Glints are tiny mirrors in cells fixed to the world, so they do not swim when the camera moves. Grain comes from a noise made at start.
 8. **The grid** of the ground is in tiles of 3 m, each drawn with 192, 96, 48 or 16 squares a side by its distance, with a skirt to hide the joins. No compute and no tessellation.
-9. **The fox** (`SnowFox.cs`) is lofted every step round a spine and four legs, with shells for fur. It walks a four-beat walk: a paw that lands stays where it is until it is lifted.
+9. **The fox** (`SnowFox.cs`) is sculpted once as a distance to rounded shapes melted together (`SnowFoxShape.cs`, about 38,000 vertices) and moved by 23 bones in the vertex shader. Its fur is 22 shells, smoothed by the coverage of the samples. It walks a four-beat walk: a paw that lands stays where it is until it is lifted.
 
 ## Controls
 
@@ -35,7 +35,7 @@ Changing what moves the snow starts again with fresh snow and walks it in, so va
 ## Files
 
 - **Shaders/**: `Snow.cginc` (land, sky, light, shadows, glints), `SnowSim.shader`, `SnowGround.shader`, `SnowThings.shader`, `SnowFur.shader`, `SnowSky.shader`, `SnowFlakes.shader`, `SnowPost.shader`
-- **Scripts/**: `DeepSnow.cs`, `SnowField.cs`, `SnowFox.cs`, `SnowToys.cs` (ball and sledge), `SnowPlace.cs` (firs, cabin, fence, built in code), `SnowPen.cs`, `SnowPreset.cs`
+- **Scripts/**: `DeepSnow.cs`, `SnowField.cs`, `SnowFox.cs`, `SnowFoxShape.cs`, `SnowToys.cs` (ball and sledge), `SnowPlace.cs` (firs, cabin, fence, built in code), `SnowPen.cs`, `SnowPreset.cs`
 
 ## Measured
 
@@ -52,7 +52,7 @@ Eight balls of 12 cm radius pressed 8 cm into fresh snow and taken away (litres)
 
 2,000 more steps of sliding after that change the total by less than 0.001 l: the loss happens while snow moves, in the rounding of half floats.
 
-The 20 seconds of history without new snow, 1024²: 106 l of holes, 37 l of rim, 46 l packed. The field has 23.2 l less; the ball says it took 22.3 l (from its path, as a slice of a circle times the distance).
+The 20 seconds of history without new snow, 1024²: 100 l of holes, 35 l of rim, 42 l packed. The field has 23.3 l less; the ball says it took 22.3 l (from its path, as a slice of a circle times the distance).
 
 Slope of loose walls after sliding, round a hole 12 cm deep cut with upright walls, median (clods off, so that there is one angle to compare with):
 
@@ -72,9 +72,9 @@ A print of the size of a paw, 6.4 cm deep, 1024²:
 
 Cost on a GTX 1660 Ti at 1600 × 900, Windows player:
 
-- 115 to 132 frames a second in every variant over two runs (228 to 252 with the height map).
+- 105 to 118 frames a second in every variant (144 with the height map).
 - The snow moves 30 times a second. A step of the field takes 1.26 ms at 1024² with sliding, 0.52 ms without (0.93 and 0.36 ms at 768²).
-- The fox mesh (about 5,000 vertices) takes 1.7 ms of CPU each step; a whole step, 3.3 ms.
+- The bones of the fox take 0.02 ms of CPU each step; a whole step, 1.6 ms.
 
 In 300 s of wandering 1,422 paws landed, and none moved while it stood.
 

@@ -408,7 +408,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShaderStudy.DemoInfo
   title: "70 \xB7 Hair"
-  description: 'Seven thousand strands, each a ribbon turned to the camera. A strand is a glass fibre with colour inside, and light leaves it in three ways:
+  description: 'Eleven thousand strands, each a ribbon turned to the camera. A strand is a glass fibre with colour inside, and light leaves it in three ways:
 
 
     1. It bounces off the scales outside: a white shine, moved towards the root.
@@ -644,7 +644,7 @@ MonoBehaviour:
   head: {fileID: 4300000, guid: a95e0e9d31687e74ca4a117f7163e8cd, type: 2}
   middle: {x: 0, y: 0.36, z: -0.12}
   radii: {x: 0.77, y: 0.86, z: 0.92}
-  strands: 7000
+  strands: 11000
   pieces: 14
   locks: 260
   length: 3.4
@@ -923,6 +923,7 @@ MonoBehaviour:
   lamp: {r: 1, g: 0.86, b: 0.7, a: 1}
   strength: 0
   turnsPerMinute: 5
+  fill: {r: 0.34, g: 0.31, b: 0.3, a: 1}
 --- !u!114 &1588066030
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1134,7 +1135,7 @@ Light:
   serializedVersion: 13
   m_Type: 1
   m_Color: {r: 1, g: 0.95686275, b: 0.9019608, a: 1}
-  m_Intensity: 1.45
+  m_Intensity: 1.2
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -1196,7 +1197,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1956118604}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.09877961, y: 0.8974151, z: -0.3444854, w: 0.2573297}
+  m_LocalRotation: {x: 0.050769825, y: 0.94177634, z: -0.2879299, w: 0.16606063}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0

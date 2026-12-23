@@ -4,25 +4,24 @@ using UnityEngine;
 namespace ShaderStudy
 {
     /// <summary>
-    /// A fox built in code, its skin lofted anew every frame round a spine and four legs. It walks: each paw, once it
-    /// has landed, stays where it is in the world until it is lifted again
+    /// The fox walks: each paw, once it has landed, stays where it is in the world until it is lifted again. Its body
+    /// (SnowFoxShape) is sculpted once and moved by bones in the vertex shader
     /// </summary>
     public class SnowFox
     {
         public const float Size = 1.35f, Sink = 0.065f, Speed = 0.55f;
-        const float Cycle = 0.9f, Stance = 0.7f, Sides = 24;
+        const float Cycle = 0.9f, Stance = 0.7f;
 
         public Vector3 position;
         public float yaw;
         public Vector2? target;
         public readonly Mesh mesh;
-        readonly SnowPen pen = new SnowPen();
         readonly List<Vector3> obstacles;
         System.Random random;
 
         float phase, speed, pause, clock, headYaw, headPitch;
 
-        class Paw { public Vector3 at, from, to; public Vector2 rest; public float offset; public bool front, lifted; }
+        class Paw { public Vector3 at, from, to; public Vector2 rest; public float offset; public bool lifted; }
         readonly Paw[] paws = new Paw[4];
 
         /// <summary> For the checks: the furthest any paw has moved while standing, and how many steps landed </summary>
@@ -32,13 +31,12 @@ namespace ShaderStudy
         public SnowFox(List<Vector3> obstacles)
         {
             this.obstacles = obstacles;
-            mesh = new Mesh { name = "Fox", hideFlags = HideFlags.HideAndDontSave };
-            mesh.MarkDynamic();
+            mesh = SnowFoxShape.Build();
             // Rear left, fore left, rear right, fore right: the order of a walk
             for (int i = 0; i < 4; i++)
             {
-                bool front = i % 2 == 1, left = i < 2;
-                paws[i] = new Paw { front = front, offset = -i * 0.25f, rest = new Vector2((left ? -1 : 1) * (front ? 0.062f : 0.07f), front ? 0.19f : -0.19f) };
+                var sole = SnowFoxShape.Leg(i)[4];
+                paws[i] = new Paw { offset = -i * 0.25f, rest = new Vector2(sole.x, sole.z) };
             }
         }
 
@@ -136,191 +134,63 @@ namespace ShaderStudy
             get { float m = 0; foreach (var p in paws) m = Mathf.Max(m, Flat(p.at - Ground(position, yaw, p.rest))); return m; }
         }
 
-        // ------------------------------------------------------------------------------------------------ shape
+        // ------------------------------------------------------------------------------------------------ pose
 
-        struct Ring
+        /// <summary> Where each bone takes the body from where it was sculpted to where it is now </summary>
+        public readonly Matrix4x4[] bones = new Matrix4x4[SnowFoxShape.Bones];
+        /// <summary> The head, for whoever wants to look at its face </summary>
+        public Vector3 HeadAt => bones[SnowFoxShape.Head].MultiplyPoint3x4(new Vector3(0, 0.545f, 0.40f));
+
+        static Matrix4x4 About(Vector3 pivot, Quaternion turn) => Matrix4x4.Translate(pivot) * Matrix4x4.Rotate(turn) * Matrix4x4.Translate(-pivot);
+
+        // Takes the bone from a0-b0 to a-b, stretched if the leg has to reach further than it is long
+        static Matrix4x4 Reach(Vector3 a0, Vector3 b0, Vector3 a, Vector3 b)
         {
-            public Vector3 c; public float rx, ry, fur;
-            public Ring(float x, float y, float z, float rx, float ry, float fur) { c = new Vector3(x, y, z); this.rx = rx; this.ry = ry; this.fur = fur; }
-            public Ring(Vector3 c, float rx, float ry, float fur) { this.c = c; this.rx = rx; this.ry = ry; this.fur = fur; }
+            Vector3 d0 = b0 - a0, d = b - a;
+            var along = d0.normalized;
+            float stretch = d.magnitude / d0.magnitude - 1;
+            var scale = Matrix4x4.identity;
+            for (int r = 0; r < 3; r++) for (int c = 0; c < 3; c++) scale[r, c] += stretch * along[r] * along[c];
+            return Matrix4x4.Translate(a) * Matrix4x4.Rotate(Quaternion.FromToRotation(d0, d)) * scale * Matrix4x4.Translate(-a0);
         }
-
-        static readonly Color Orange = new Color(0.56f, 0.17f, 0.028f), Deep = new Color(0.36f, 0.085f, 0.018f), White = new Color(0.82f, 0.77f, 0.70f), Black = new Color(0.025f, 0.016f, 0.012f);
-
-        static readonly Ring[] Trunk =
-        {
-            new Ring(0, 0.355f, -0.300f, 0.012f, 0.012f, 0.014f), new Ring(0, 0.355f, -0.270f, 0.070f, 0.076f, 0.020f),
-            new Ring(0, 0.350f, -0.190f, 0.096f, 0.106f, 0.021f), new Ring(0, 0.340f, -0.065f, 0.088f, 0.095f, 0.020f),
-            new Ring(0, 0.345f, 0.065f, 0.100f, 0.116f, 0.022f), new Ring(0, 0.368f, 0.165f, 0.098f, 0.120f, 0.030f),
-            new Ring(0, 0.430f, 0.232f, 0.068f, 0.082f, 0.028f), new Ring(0, 0.492f, 0.282f, 0.058f, 0.062f, 0.020f),
-            // The head: wide at the cheeks, then a fine muzzle
-            new Ring(0, 0.532f, 0.315f, 0.080f, 0.070f, 0.020f), new Ring(0, 0.536f, 0.358f, 0.096f, 0.068f, 0.022f),
-            new Ring(0, 0.530f, 0.398f, 0.072f, 0.055f, 0.009f), new Ring(0, 0.511f, 0.432f, 0.043f, 0.040f, 0.003f),
-            new Ring(0, 0.503f, 0.470f, 0.029f, 0.029f, 0.002f), new Ring(0, 0.501f, 0.504f, 0.019f, 0.019f, 0.001f),
-            new Ring(0, 0.501f, 0.518f, 0.002f, 0.002f, 0f)
-        };
-
-        Matrix4x4 body;
-        readonly List<Color> paints = new List<Color>();
-        int painted;
-        static Vector3 Spline(Vector3 a, Vector3 b, Vector3 c, Vector3 d, float t) =>
-            0.5f * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
-
-        // Skin drawn round a chain of rings. The colour is asked for each point: how far along, and how far round
-        void Loft(IList<Ring> rings, int per, Vector3 side, System.Func<float, float, Color> paint, int kind = SnowPen.Fur, float spacing = 0.07f, int sides = (int)Sides)
-        {
-            int n = (rings.Count - 1) * per + 1, first = pen.Count;
-            var mid = new Vector3[n]; var rx = new float[n]; var ry = new float[n]; var fur = new float[n];
-            for (int i = 0; i < n; i++)
-            {
-                int k = Mathf.Min(i / per, rings.Count - 2); float t = (i - k * per) / (float)per;
-                Ring a = rings[Mathf.Max(0, k - 1)], b = rings[k], c = rings[k + 1], d = rings[Mathf.Min(rings.Count - 1, k + 2)];
-                mid[i] = Spline(a.c, b.c, c.c, d.c, t);
-                rx[i] = Mathf.Lerp(b.rx, c.rx, t); ry[i] = Mathf.Lerp(b.ry, c.ry, t); fur[i] = Mathf.Lerp(b.fur, c.fur, t);
-            }
-            int width = sides + 1;
-            var at = new Vector3[n * width];
-            for (int i = 0; i < n; i++)
-            {
-                var t = (mid[Mathf.Min(i + 1, n - 1)] - mid[Mathf.Max(i - 1, 0)]).normalized;
-                var x = (side - t * Vector3.Dot(side, t)).normalized;
-                var y = Vector3.Cross(t, x);
-                for (int j = 0; j <= sides; j++)
-                {
-                    float q = (j % sides) * Mathf.PI * 2 / sides;
-                    at[i * width + j] = mid[i] + x * (Mathf.Cos(q) * rx[i]) + y * (Mathf.Sin(q) * ry[i]);
-                }
-            }
-            for (int i = 0; i < n; i++)
-                for (int j = 0; j <= sides; j++)
-                {
-                    int here = i * width + j;
-                    var along = at[i + 1 < n ? here + width : here] - at[i > 0 ? here - width : here];
-                    var round = at[i * width + (j + 1) % sides] - at[i * width + (j + sides - 1) % sides];
-                    var normal = Vector3.Cross(round, along);
-                    if (Vector3.Dot(normal, at[here] - mid[i]) < 0) normal = -normal;
-                    if (normal.sqrMagnitude < 1e-12f) normal = at[here] - mid[i];
-                    // The paint does not move with the fox: it is asked for once and remembered
-                    if (painted >= paints.Count)
-                    {
-                        var fresh = paint(i / (float)per, (j % sides) * Mathf.PI * 2 / sides);
-                        paints.Add(fresh);
-                    }
-                    var c = paints[painted++];
-                    c.a = fur[i] * Size * c.a;
-                    pen.Vertex(body.MultiplyPoint3x4(at[here]), body.MultiplyVector(normal).normalized, c, kind, 0, new Vector2(i * spacing / per, j * Mathf.PI * 2 / sides * 0.065f));
-                }
-            for (int i = 0; i + 1 < n; i++)
-                for (int j = 0; j < sides; j++)
-                {
-                    int k = first + i * (sides + 1) + j;
-                    pen.Triangle(k, k + sides + 1, k + sides + 2); pen.Triangle(k, k + sides + 2, k + 1);
-                }
-        }
-
-        void Ball(Vector3 p, Vector3 radii, Quaternion turn, Color c, float fur, int kind, int around = 14)
-        {
-            c.a = fur * Size;
-            pen.Lump(body.MultiplyPoint3x4(p), radii * Size, body.rotation * turn, c, kind, 0, 0, around);
-        }
-
-        static float Band(float a, float b, float x) => Mathf.SmoothStep(0, 1, Mathf.InverseLerp(a, b, x));
 
         public void Build()
         {
-            pen.Clear(); painted = 0;
-            float bob = Mathf.Sin(phase * Mathf.PI * 4) * 0.008f * Mathf.Clamp01(speed / Speed);
-            body = Matrix4x4.TRS(position + Vector3.up * (-Sink * 0.8f + bob * Size), Quaternion.Euler(0, yaw, 0), Vector3.one * Size);
+            float pace = Mathf.Clamp01(speed / Speed);
+            float bob = Mathf.Sin(phase * Mathf.PI * 4) * 0.008f * pace;
+            var body = Matrix4x4.TRS(position + Vector3.up * (-Sink * 0.8f + bob * Size), Quaternion.Euler(0, yaw, 0), Vector3.one * Size);
+            bones[SnowFoxShape.Body] = body;
 
-            // Neck and head turn about the base of the neck
-            var pivot = new Vector3(0, 0.42f, 0.2f);
-            var turn = Quaternion.Euler(headPitch, headYaw, 0);
-            Vector3 Head(Vector3 p, float w) => pivot + Quaternion.Slerp(Quaternion.identity, turn, w) * (p - pivot);
-            var trunk = new Ring[Trunk.Length];
-            for (int i = 0; i < trunk.Length; i++) { trunk[i] = Trunk[i]; trunk[i].c = Head(trunk[i].c, i < 6 ? 0 : i == 6 ? 0.35f : i == 7 ? 0.7f : 1); }
-            Loft(trunk, 4, Vector3.right, (s, a) =>
-            {
-                // Ragged, as where two coats of fur meet
-                float up = Mathf.Sin(a) + 0.07f * Mathf.Sin(a * 23 + s * 7) * Mathf.Sin(a * 9 - s * 13);
-                var c = Color.Lerp(Orange, Deep, Band(0.55f, 1, up));
-                // White bib, throat and lower half of the face
-                float line = s < 5 ? Mathf.Lerp(-1.1f, -0.75f, Band(2, 4.5f, s)) : s < 8 ? Mathf.Lerp(-0.45f, -0.15f, s - 7) : Mathf.Lerp(-0.12f, -0.02f, Band(9, 11, s));
-                c = Color.Lerp(c, White, Band(line + 0.12f, line - 0.12f, up));
-                // Dark streak from the eye towards the nose
-                float streak = Band(9.6f, 10.2f, s) * Band(11.6f, 10.8f, s) * Band(0.22f, 0.38f, up) * Band(0.62f, 0.45f, up) * Band(0.6f, 0.8f, Mathf.Abs(Mathf.Cos(a)));
-                c = Color.Lerp(c, new Color(0.1f, 0.035f, 0.012f), streak * 0.75f);
-                // A ruff of long hair on the cheeks
-                c.a = 1 + 0.8f * Band(7.6f, 8.6f, s) * Band(10.3f, 9.4f, s) * Band(0.35f, -0.15f, up) * Band(-0.9f, -0.5f, up);
-                return c;
-            });
-
-            // Nose, eyes, ears
-            var nose = Head(new Vector3(0, 0.508f, 0.511f), 1);
-            Ball(nose, new Vector3(0.018f, 0.014f, 0.012f), turn, Black, 0, SnowPen.Eye);
-            for (int side = -1; side <= 1; side += 2)
-            {
-                var eye = new Vector3(side * 0.049f, 0.551f, 0.409f);
-                var face = turn * Quaternion.Euler(-6, side * 38, side * 16);
-                var front = Quaternion.Inverse(turn) * (face * Vector3.forward);
-                // A dark rim, the amber iris and an upright pupil
-                Ball(Head(eye, 1), new Vector3(0.0175f, 0.0115f, 0.0095f), face, Black, 0, SnowPen.Plain);
-                Ball(Head(eye + front * 0.0030f, 1), new Vector3(0.0125f, 0.0092f, 0.0082f), face, new Color(0.78f, 0.36f, 0.02f), 0, SnowPen.Eye);
-                Ball(Head(eye + front * 0.0100f, 1), new Vector3(0.0030f, 0.0072f, 0.0022f), face, Black, 0, SnowPen.Eye);
-
-                var foot = new Vector3(side * 0.050f, 0.572f, 0.340f);
-                var tip = new Vector3(side * 0.086f, 0.678f, 0.322f);
-                var ear = new[]
-                {
-                    new Ring(Head(foot, 1), 0.043f, 0.024f, 0.006f), new Ring(Head(Vector3.Lerp(foot, tip, 0.35f), 1), 0.036f, 0.016f, 0.008f),
-                    new Ring(Head(Vector3.Lerp(foot, tip, 0.75f), 1), 0.019f, 0.009f, 0.007f), new Ring(Head(tip, 1), 0.002f, 0.002f, 0.004f)
-                };
-                Loft(ear, 3, turn * Quaternion.Euler(0, side * 22, 0) * Vector3.right, (s, a) =>
-                {
-                    float front = -Mathf.Sin(a);       // the flat side that looks forward
-                    var back = Color.Lerp(Orange, Black, Band(1.1f, 2.1f, s));
-                    var inside = Color.Lerp(new Color(0.55f, 0.36f, 0.25f), new Color(0.09f, 0.04f, 0.025f), Band(0.6f, 2.4f, s));
-                    return Color.Lerp(back, inside, Band(0.35f, 0.7f, front) * Band(2.8f, 2.2f, s));
-                }, SnowPen.Fur, 0.05f, 16);
-            }
+            // Neck and head turn one on the other
+            var neck = About(SnowFoxShape.NeckPivot, Quaternion.Euler(headPitch * 0.55f, headYaw * 0.45f, 0));
+            bones[SnowFoxShape.Neck] = body * neck;
+            bones[SnowFoxShape.Head] = body * neck * About(SnowFoxShape.HeadPivot, Quaternion.Euler(headPitch * 0.45f, headYaw * 0.55f, 0));
 
             // Brush: it lags behind a little and sways with the walk
-            float sway = Mathf.Sin(phase * Mathf.PI * 2) * 0.05f * Mathf.Clamp01(speed / Speed) + Mathf.Sin(clock * 1.3f) * 0.025f;
-            var tail = new[]
+            float sway = Mathf.Sin(phase * Mathf.PI * 2) * 6 * pace + Mathf.Sin(clock * 1.3f) * 3;
+            var chain = Matrix4x4.identity;
+            for (int i = 0; i < 4; i++)
             {
-                new Ring(0, 0.362f, -0.265f, 0.040f, 0.040f, 0.018f), new Ring(sway * 0.3f, 0.345f, -0.35f, 0.064f, 0.068f, 0.030f),
-                new Ring(sway * 0.8f, 0.305f, -0.45f, 0.084f, 0.088f, 0.034f), new Ring(sway * 1.3f, 0.290f, -0.55f, 0.078f, 0.080f, 0.032f),
-                new Ring(sway * 1.7f, 0.305f, -0.64f, 0.050f, 0.052f, 0.028f), new Ring(sway * 2.0f, 0.335f, -0.72f, 0.003f, 0.003f, 0.016f)
-            };
-            Loft(tail, 5, Vector3.right, (s, a) => Color.Lerp(Color.Lerp(Orange, Deep, Band(0.2f, 1, Mathf.Sin(a))), White, Band(3.45f, 3.85f, s + 0.2f * Mathf.Sin(a * 5))));
+                chain = chain * About(SnowFoxShape.TailJoints[i], Quaternion.Euler(Mathf.Sin(clock * 0.8f - i * 0.6f) * 1.5f, sway * (0.5f + i * 0.35f), 0));
+                bones[SnowFoxShape.Tail + i] = body * chain;
+            }
 
             // Legs: hind ones with knee and hock, fore ones with elbow
             var inverse = body.inverse;
-            foreach (var p in paws)
+            for (int l = 0; l < 4; l++)
             {
-                var paw = inverse.MultiplyPoint3x4(p.at);
-                float x = p.rest.x > 0 ? 1 : -1;
-                var hip = p.front ? new Vector3(x * 0.058f, 0.335f, 0.15f) : new Vector3(x * 0.062f, 0.34f, -0.20f);
-                var ankle = paw + (p.front ? new Vector3(0, 0.07f, -0.004f) : new Vector3(0, 0.12f, -0.055f));
-                var knee = Joint(hip, ankle, p.front ? 0.14f : 0.15f, p.front ? 0.14f : 0.13f, p.front ? Vector3.back : Vector3.forward);
-                var wrist = paw + new Vector3(0, 0.035f, 0);
-                var leg = new[]
-                {
-                    new Ring(hip + new Vector3(-x * 0.018f, 0.02f, 0), 0.030f, p.front ? 0.040f : 0.058f, 0.010f),
-                    new Ring(Vector3.Lerp(hip, knee, 0.55f), 0.028f, p.front ? 0.031f : 0.046f, 0.010f),
-                    new Ring(knee, 0.022f, 0.027f, 0.008f), new Ring(ankle, 0.0165f, 0.018f, 0.005f),
-                    new Ring(wrist, 0.0165f, 0.018f, 0.004f), new Ring(paw + Vector3.up * 0.015f, 0.019f, 0.022f, 0.004f)
-                };
-                Loft(leg, 3, Vector3.right, (s, a) => Color.Lerp(Orange, Black, Band(2.1f, 3.0f, s)), SnowPen.Fur, 0.08f, 14);
-                Ball(paw + new Vector3(0, 0.021f, -0.006f), new Vector3(0.026f, 0.021f, 0.027f), Quaternion.identity, Black, 0.004f, SnowPen.Fur, 10);
-                // Four toes, so that the print is that of a paw
-                for (int toe = 0; toe < 4; toe++)
-                {
-                    bool middle = toe == 1 || toe == 2;
-                    var at = new Vector3((toe - 1.5f) * 0.0215f, 0.012f, middle ? 0.052f : 0.033f);
-                    Ball(paw + at, new Vector3(0.0092f, 0.012f, 0.015f), Quaternion.Euler(0, (toe - 1.5f) * 9, 0), Black, 0, SnowPen.Fur, 8);
-                }
+                var p = paws[l]; var j = SnowFoxShape.Leg(l); bool fore = l % 2 == 1;
+                var sole = inverse.MultiplyPoint3x4(p.at);
+                var shift = sole - j[4];
+                Vector3 wrist = j[3] + shift, ankle = j[2] + shift + (p.lifted ? new Vector3(0, 0, fore ? -0.025f : -0.01f) : Vector3.zero);
+                var knee = Joint(j[0], ankle, (j[1] - j[0]).magnitude, (j[2] - j[1]).magnitude, fore ? Vector3.back : Vector3.forward);
+                int b = SnowFoxShape.Legs + l * 4;
+                bones[b] = body * Reach(j[0], j[1], j[0], knee);
+                bones[b + 1] = body * Reach(j[1], j[2], knee, ankle);
+                bones[b + 2] = body * Reach(j[2], j[3], ankle, wrist);
+                bones[b + 3] = body * Matrix4x4.Translate(shift);
             }
-            pen.Fill(mesh);
+            Shader.SetGlobalMatrixArray("_FoxBones", bones);
         }
 
         static Vector3 Joint(Vector3 a, Vector3 c, float l1, float l2, Vector3 bend)

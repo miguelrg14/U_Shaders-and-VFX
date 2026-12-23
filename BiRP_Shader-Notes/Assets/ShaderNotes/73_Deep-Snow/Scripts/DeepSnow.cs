@@ -20,7 +20,7 @@ namespace ShaderStudy
         public static readonly Vector3 SunDirection = new Vector3(-0.80f, 0.27f, 0.43f).normalized;
         public const float Tick = 1f / 30, FillRate = 0.0007f, HeavyRate = 0.0030f, Push = 0.65f;
         public const int History = 600;
-        const int Shells = 18, Tiles = 16, ShadowWide = 4096, ShadowTall = 2048;
+        const int Shells = 22, Tiles = 16, ShadowWide = 4096, ShadowTall = 2048;
         const float TileSize = 3;
 
         Camera cam;
@@ -36,6 +36,7 @@ namespace ShaderStudy
         Texture2D noise;
         RenderTexture shadow;
         CommandBuffer sunPass;
+        MaterialPropertyBlock skinned;
         MeshRenderer[] tiles;
         readonly Mesh[] grids = new Mesh[4];
         Transform ballThing, sledgeThing;
@@ -50,6 +51,8 @@ namespace ShaderStudy
         public SnowField Field => field;
         public SnowFox Fox => fox;
         public SnowBall BallToy => ball;
+        public SnowSledge SledgeToy => sledge;
+        public void LetGo() => held = 0;
         public bool Replaying => step < History;
 
         void OnEnable()
@@ -69,7 +72,8 @@ namespace ShaderStudy
             ball = new SnowBall(); made.Add(ball.mesh);
             sledge = new SnowSledge(); made.Add(sledge.mesh);
             Show("Place", place, thingsMat, transform: null);
-            Show("Fox", fox.mesh, thingsMat, null);
+            var foxMat = M(things); foxMat.SetFloat("_Skinned", 1);
+            Show("Fox", fox.mesh, foxMat, null);
             foreach (var m in shellMats) Show("Fur", fox.mesh, m, null);
             ballThing = Show("Ball", ball.mesh, thingsMat, null).transform;
             sledgeThing = Show("Sledge", sledge.mesh, thingsMat, null).transform;
@@ -88,6 +92,7 @@ namespace ShaderStudy
             field = new SnowField(sim, thingsMat, res);
             shadow = new RenderTexture(ShadowWide, ShadowTall, 24, SystemInfo.SupportsRenderTextureFormat(RenderTextureFormat.RFloat) ? RenderTextureFormat.RFloat : RenderTextureFormat.ARGBHalf, RenderTextureReadWrite.Linear) { filterMode = FilterMode.Point, hideFlags = HideFlags.HideAndDontSave };
             sunPass = new CommandBuffer { name = "Snow shadow" };
+            skinned = new MaterialPropertyBlock();
             RenderSettings.skybox = skyMat;
             cam.clearFlags = CameraClearFlags.Skybox; cam.allowHDR = true; cam.allowMSAA = true;
             if (Application.isPlaying) QualitySettings.antiAliasing = 4;
@@ -234,7 +239,7 @@ namespace ShaderStudy
             ballThing.SetPositionAndRotation(ball.position, ball.turn); ballThing.localScale = Vector3.one * ball.radius;
             sledgeThing.SetPositionAndRotation(sledge.position, Quaternion.Euler(0, sledge.yaw, 0));
             field.RestAngle = restAngle;
-            field.Look(new[] { fox.mesh, ball.mesh, sledge.mesh }, new[] { Matrix4x4.identity, ball.Matrix, sledge.Matrix }, new[] { false, true, false });
+            field.Look(new[] { fox.mesh, ball.mesh, sledge.mesh }, new[] { Matrix4x4.identity, ball.Matrix, sledge.Matrix }, new[] { false, true, false }, 0);
             field.Step(rim ? Push : 0, slide);
             // New snow, laid a millimetre at a time: less than that is lost in a half float
             filled += dt * (heavy ? HeavyRate : FillRate) * snowfall;
@@ -293,6 +298,7 @@ namespace ShaderStudy
         void OnPreRender()
         {
             if (field == null) return;
+            fox.Build();
             DrawShadow();
         }
 
@@ -306,7 +312,8 @@ namespace ShaderStudy
             sunPass.ClearRenderTarget(true, true, new Color(1000, 0, 0, 0));
             sunPass.SetViewProjectionMatrices(view, lens);
             sunPass.DrawMesh(place, Matrix4x4.identity, thingsMat, 0, 1);
-            sunPass.DrawMesh(fox.mesh, Matrix4x4.identity, thingsMat, 0, 1);
+            skinned.SetFloat("_Skinned", 1);
+            sunPass.DrawMesh(fox.mesh, Matrix4x4.identity, thingsMat, 0, 1, skinned);
             sunPass.DrawMesh(ball.mesh, ball.Matrix, thingsMat, 0, 1);
             sunPass.DrawMesh(sledge.mesh, sledge.Matrix, thingsMat, 0, 1);
             Graphics.ExecuteCommandBuffer(sunPass);
@@ -354,17 +361,26 @@ namespace ShaderStudy
 
         void Mouse()
         {
-            float scale = Mathf.Max(1f, Screen.height / 1000f);
-            var m = new Vector2(Input.mousePosition.x, Screen.height - Input.mousePosition.y) / scale;
+            if (Input.GetMouseButtonDown(0)) Press(Input.mousePosition);
             if (Input.GetMouseButtonUp(0)) held = 0;
-            var ray = cam.ScreenPointToRay(Input.mousePosition);
-            if (held != 0 && OnLand(ray, out var p))
-            {
-                hand = Vector2.ClampMagnitude(new Vector2(p.x, p.z), 5.3f);
-            }
-            if (!Input.GetMouseButtonDown(0) || Replaying) return;
+            if (held != 0) Drag(Input.mousePosition);
+        }
+
+        /// <summary> Whether a panel is under this point of the screen, in pixels from its bottom left </summary>
+        public bool OnPanel(Vector2 pixel)
+        {
+            float scale = Mathf.Max(1f, Screen.height / 1000f);
+            var m = new Vector2(pixel.x, Screen.height - pixel.y) / scale;
             var info = FindFirstObjectByType<DemoInfo>();
-            if (panel.Contains(m) || m.y > Screen.height / scale - DemoInfo.BottomLeftReserved - 4 || (info != null && info.showPanel && m.x < 420)) return;
+            var variants = FindFirstObjectByType<DemoVariantSwitcher>();
+            return panel.Contains(m) || (info != null && (info.PanelRect.Contains(m) || info.NavigationRect.Contains(m))) || (variants != null && variants.PanelRect.Contains(m));
+        }
+
+        /// <summary> The button goes down: on the ball or the sledge it takes hold of it, on the snow it calls the fox </summary>
+        public void Press(Vector2 pixel)
+        {
+            if (Replaying || OnPanel(pixel)) return;
+            var ray = cam.ScreenPointToRay(pixel);
             bool hit = OnLand(ray, out var at);
             float along = Vector3.Dot(ball.position - ray.origin, ray.direction);
             if (along > 0 && Vector3.Distance(ray.GetPoint(along), ball.position) < ball.radius + 0.07f) held = 1;
@@ -372,6 +388,12 @@ namespace ShaderStudy
             else if (hit) fox.target = Vector2.ClampMagnitude(new Vector2(at.x, at.z), 5);
             if (held == 1) hand = new Vector2(ball.position.x, ball.position.z);
             if (held == 2) hand = new Vector2(sledge.position.x, sledge.position.z);
+        }
+
+        /// <summary> What is held goes towards the point of the snow under the pointer </summary>
+        public void Drag(Vector2 pixel)
+        {
+            if (held != 0 && OnLand(cam.ScreenPointToRay(pixel), out var p)) hand = Vector2.ClampMagnitude(new Vector2(p.x, p.z), 5.3f);
         }
 
         void OnGUI()

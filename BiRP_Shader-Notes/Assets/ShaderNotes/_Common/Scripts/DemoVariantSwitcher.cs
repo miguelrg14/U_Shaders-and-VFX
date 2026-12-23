@@ -21,6 +21,9 @@ namespace ShaderStudy
         public int current = 0;
         public bool allowNone = true;
 
+        /// <summary>Where the panel of variants is drawn, in the units of DemoUI.BeginScaled.</summary>
+        public Rect PanelRect { get; private set; }
+
         private void Start()
         {
             Apply();
@@ -91,6 +94,7 @@ namespace ShaderStudy
             float height = pad.vertical + 20f + rows * (chipH + gap) - gap;
             Rect panel = new Rect(margin, screen.y - height - margin, innerW + pad.horizontal, height);
             DemoInfo.BottomLeftReserved = height + margin;
+            PanelRect = panel;
             GUI.Box(panel, GUIContent.none, DemoUI.PanelStyle);
             GUI.Label(new Rect(panel.x + pad.left, panel.y + pad.top - 2f, 120f, 16f), "EFFECT VARIANT", DemoUI.Caption);
             GUI.Label(new Rect(panel.x + pad.left, panel.y + pad.top - 2f, innerW, 16f), hint, new GUIStyle(DemoUI.Small) { alignment = TextAnchor.UpperRight });
