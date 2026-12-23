@@ -221,4 +221,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/ShaderNotes/71_Interior-Mapping/71_Interior-Mapping.unity
     guid: 691d972d01d9a444db5a1b92794515dc
+  - enabled: 1
+    path: Assets/ShaderNotes/72_Day-and-Night/72_Day-and-Night.unity
+    guid: d561f17de0b095b49b851568b3886188
   m_configObjects: {}

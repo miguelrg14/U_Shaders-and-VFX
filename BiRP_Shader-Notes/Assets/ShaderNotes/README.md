@@ -85,3 +85,4 @@ one folder and one demo scene per topic.
 | 69 | [Ocean by Fourier transform](69_Ocean/README.md) |
 | 70 | [Hair](70_Hair/README.md) |
 | 71 | [Rooms behind the windows](71_Interior-Mapping/README.md) |
+| 72 | [Day and night](72_Day-and-Night/README.md) |
