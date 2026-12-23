@@ -32,7 +32,8 @@ Tab / 1-9: switch what is shown
 
 ## Implementation notes
 
-- Edges inside a room are not edges of any triangle, so hardware antialiasing does not see them. Each pixel sends two rays.
+- Edges inside a room are not edges of any triangle, so hardware antialiasing does not see them. Each pixel sends two rays, and only one on a wall away from any window.
+- Most of a building is wall, so the rooms are behind a `[branch]`. Without it the graphics card works out both sides and throws one away: 23 frames a second against 278 with it, at 1600 × 900 on a GTX 1660 Ti.
 - The boxes of a room are worked out once per ray and asked up to three times: by the eye, by the lamp and by the sun.
 - The size of a pixel is worked out from the distance and not from derivatives, which would break where a reflection jumps from one building to the next.
 - The people are flat. They turn with the wall and not with the camera, and from the street it does not show.

@@ -34,8 +34,8 @@ Shader "ShaderStudy/InteriorStreet"
                     float2 shake = (float2(Noise2(p.xz * 3 + _Time.y * 0.7), Noise2(p.xz * 3 + 40 - _Time.y * 0.6)) - 0.5) * 0.035 + (float2(Hash1(float3(p.xz * 91, 1)), Hash1(float3(p.zx * 87, 2))) - 0.5) * 0.09 * (1 - wet);
                     float3 up = normalize(float3(shake.x, 1, shake.y)), r = reflect(d, up); r.y = abs(r.y); float f = (0.03 + 0.97 * pow(1 - saturate(dot(-d, up)), 5)) * lerp(0.35, 1, wet) * _Wet;
                     // Where next to nothing bounces, it is not asked
-                    if (f > 0.02) {
-                    int which = Meet(p, r, t, m); float3 seen = which >= 0 ? Front(which, p + r * t, r, m, away + t, true) : Sky(r);
+                    [branch] if (f > 0.02) {
+                    int which = Meet(p, r, t, m); float3 seen = 0; [branch] if (which >= 0) seen = Front(which, p + r * t, r, m, away + t, true); else seen = Sky(r);
                     // Lamps are drops of light, long on the wet ground
                     for (int k = 0; k < LAMPS; k++) { float3 l = _InLamp[k].xyz - p; float far = length(l); if (far < t || which < 0) seen += float3(1, 0.62, 0.3) * _InLamp[k].w * _InNight * 14 * pow(saturate(dot(r, l / far)), 900); }
                     color = color * (1 - f) + seen * f; }

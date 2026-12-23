@@ -51,7 +51,7 @@ void Thing(Room r, int k, out float3 lo, out float3 hi, out float4 color)
     float W = r.size.x, H = r.size.y, D = r.size.z; lo = 0; hi = -1; color = float4(0.5, 0.5, 0.5, 0);
     float3 wood = lerp(float3(0.62, 0.42, 0.25), float3(0.3, 0.18, 0.1), r.g.x), cloth = r.tint, pale = float3(0.86, 0.84, 0.8);
     float s = r.h.w; // from one side to the other
-    if (r.kind < 0.5) // a living room: sofa at the back, a table, shelves and a screen by the side
+    [branch] if (r.kind < 0.5) // a living room: sofa at the back, a table, shelves and a screen by the side
     {
         float x = lerp(0.5, W - 2.4, s);
         if (k == 0) { lo = float3(x, 0, D - 1.0); hi = lo + float3(1.9, 0.45, 0.9); color.rgb = cloth; }
@@ -62,7 +62,7 @@ void Thing(Room r, int k, out float3 lo, out float3 hi, out float4 color)
         if (k == 5) { lo = float3(s > 0.5 ? 0.12 : W - 0.2, 0.55, 0.8); hi = lo + float3(0.06, 0.65, 1.1); color = float4(0.2, 0.45, 0.9, 2); }
         if (k == 6) { lo = float3(s > 0.5 ? x - 0.4 : x + 2.0, 1.15, D - 0.6); hi = lo + float3(0.3, 0.3, 0.3); color = float4(1, 0.75, 0.42, 3); }
     }
-    else if (r.kind < 1.5) // a bedroom
+    else [branch] if (r.kind < 1.5) // a bedroom
     {
         float x = lerp(0.6, W - 2.2, s);
         if (k == 0) { lo = float3(x, 0, D - 2.1); hi = lo + float3(1.5, 0.5, 2.0); color.rgb = cloth; }
@@ -73,7 +73,7 @@ void Thing(Room r, int k, out float3 lo, out float3 hi, out float4 color)
         if (k == 5) { lo = float3(s > 0.5 ? x - 0.42 : x + 1.68, 0.62, D - 0.42); hi = lo + float3(0.24, 0.26, 0.24); color = float4(1, 0.7, 0.38, 3); }
         if (k == 6) { lo = float3(x + 0.35, 1.45, D - 0.05); hi = lo + float3(0.8, 0.6, 0.04); color = float4(r.tint.brg, 4); }
     }
-    else if (r.kind < 2.5) // an office: two desks with their screens
+    else [branch] if (r.kind < 2.5) // an office: two desks with their screens
     {
         if (k == 0) { lo = float3(0.35, 0.68, 1.1); hi = lo + float3(1.3, 0.06, 0.7); color.rgb = pale; }
         if (k == 1) { lo = float3(0.7, 0.86, 1.6); hi = lo + float3(0.6, 0.38, 0.05); color = float4(0.45, 0.65, 0.9, 2); }
@@ -83,7 +83,7 @@ void Thing(Room r, int k, out float3 lo, out float3 hi, out float4 color)
         if (k == 5) { lo = float3(0.8, 0.2, 0.55); hi = lo + float3(0.45, 0.75, 0.45); color.rgb = r.tint * 0.5; }
         if (k == 6) { lo = float3(W - 1.25, 0.2, 1.65); hi = lo + float3(0.45, 0.75, 0.45); color.rgb = r.tint * 0.5; }
     }
-    else if (r.kind < 3.5) // a kitchen
+    else [branch] if (r.kind < 3.5) // a kitchen
     {
         if (k == 0) { lo = float3(0.1, 0, D - 0.62); hi = float3(W - 0.9, 0.9, D); color.rgb = r.tint; }
         if (k == 1) { lo = float3(0.1, 0.9, D - 0.64); hi = float3(W - 0.9, 0.95, D); color.rgb = 0.35; }
@@ -187,12 +187,12 @@ float3 Inside(Room r, float3 p, float3 d, float4 window, float3 sun, out float h
     // The lamp in the ceiling, with the shade of the furniture
     float3 lamp = float3(r.size.x * 0.5, r.size.y - 0.35, r.size.z * 0.5), to = lamp - at; float d2 = dot(to, to);
     float3 warm = r.kind > 1.5 && r.kind < 2.5 ? float3(0.85, 0.95, 1.05) : lerp(float3(1, 0.6, 0.28), float3(1, 0.8, 0.55), r.g.z), light = 0;
-    if (r.on > 0.5) light = warm * (3.4 * saturate(dot(n, to) / sqrt(d2) * 0.85 + 0.15) * lerp(0.3, 1, Seen(at + n * 0.01, to)) / (0.7 + d2) + 0.2);
+    [branch] if (r.on > 0.5) light = warm * (3.4 * saturate(dot(n, to) / sqrt(d2) * 0.85 + 0.15) * lerp(0.3, 1, Seen(at + n * 0.01, to)) / (0.7 + d2) + 0.2);
     // What comes in from outside: less the further in, and the sun only where a straight line to it goes out by the window
     float3 day = lerp(_InSkyLow.rgb, _InSkyTop.rgb, 0.4); light += day * (0.55 * (window.z - window.x) * (window.w - window.y) / (1.6 + at.z * at.z) + 0.03);
-    if (sun.z < -0.02 && dot(n, sun) > 0)
+    [branch] if (sun.z < -0.02 && dot(n, sun) > 0)
     {
-        float3 q = at + sun * (at.z / -sun.z); if (all(q.xy > window.xy) && all(q.xy < window.zw)) light += _InSunColor.rgb * dot(n, sun) * Seen(at + n * 0.01, sun * (at.z / -sun.z)) * 1.3;
+        float3 q = at + sun * (at.z / -sun.z); [branch] if (all(q.xy > window.xy) && all(q.xy < window.zw)) light += _InSunColor.rgb * dot(n, sun) * Seen(at + n * 0.01, sun * (at.z / -sun.z)) * 1.3;
     }
     // Corners
     float3 edge = min(at, r.size - at); edge = lerp(edge, 1, abs(n)); float shade = lerp(0.45, 1, saturate(1 - exp(-4 * min(edge.x, min(edge.y, edge.z)))));
@@ -201,12 +201,15 @@ float3 Inside(Room r, float3 p, float3 d, float4 window, float3 sun, out float h
 
 // ───────────────────────────── The front ─────────────────────────────
 
+// Pixels from the last point asked to the nearest window: negative inside one
+static float pane_;
+
 /// p on the box of building i, d the way of the ray, n the side. away: how far it has come, for the size of a pixel
 float3 Front(int i, float3 p, float3 d, float3 n, float away, bool cheap)
 {
     float4 place = _InPlace[i], look = _InLook[i]; float3 wall = Lin(_InWall[i].rgb);
     float3 right = float3(-n.z, 0, n.x); float half_ = abs(right.x) * place.z + abs(right.z) * place.w, u = dot(p - float3(place.x, 0, place.y), right) + half_, v = p.y;
-    float3 q3 = float3(dot(d, right), d.y, -dot(d, n)), sun = float3(dot(_InSun.xyz, right), _InSun.y, -dot(_InSun.xyz, n)); float px = away * _InPixel / max(0.15, q3.z);
+    float3 q3 = float3(dot(d, right), d.y, -dot(d, n)), sun = float3(dot(_InSun.xyz, right), _InSun.y, -dot(_InSun.xyz, n)); float px = away * _InPixel / max(0.15, q3.z); pane_ = 1e3;
     if (n.y > 0.5) return Lin(float3(0.36, 0.35, 0.36)) * (Sky(float3(0, 1, 0)) * 0.6 + _InSunColor.rgb * saturate(_InSun.y));
 
     // Which room: the ground floor is taller
@@ -224,7 +227,11 @@ float3 Front(int i, float3 p, float3 d, float3 n, float away, bool cheap)
     stone *= 1 - 0.25 * saturate(1 - abs(q.x - w.x - 0.05) * 9) * saturate(1 - (w.y - q.y) * 1.2) * step(q.y, w.y);
     float3 lamps = StreetLight(p, n), out_ = stone * (Sky(normalize(n + float3(0, 0.6, 0))) * 0.55 + _InSunColor.rgb * saturate(dot(n, _InSun.xyz)) + lamps) * lerp(0.6, 1, saturate(v / 6));
 
-    float2 gap = max(w.xy - q, q - w.zw); float edge = max(gap.x, gap.y), inWall = saturate(edge / max(px, 1e-4) + 0.5); if (top || inWall >= 1) return out_;
+    float2 gap = max(w.xy - q, q - w.zw); float edge = max(gap.x, gap.y), inWall = saturate(edge / max(px, 1e-4) + 0.5); if (!top) pane_ = edge / max(px, 1e-4);
+    float3 all_ = out_;
+    // A real branch: most of a building is wall, and it costs nothing of what follows
+    [branch] if (!top && inWall < 1)
+    {
 
     // The hole is 16 cm deep: its sides are seen at a slant, without any being there
     float t = 0.16 / max(q3.z, 0.02); float2 g = q + q3.xy * t; gap = max(w.xy - g, g - w.zw); float3 hole;
@@ -243,16 +250,17 @@ float3 Front(int i, float3 p, float3 d, float3 n, float away, bool cheap)
         float now = floor(_Time.y / 9 + r.h.x * 7); r.on = Hash1(float3(id + 5, side + floor(now) * 0.37)) < (ground ? 0.95 : style > 0.5 && style < 1.5 ? 0.5 : 0.62) * _InNight + (style > 0.5 && style < 1.5 ? 0.3 : 0.04) ? 1 : 0;
 
         float3 from = float3(g, 0.001), way = q3; if (_InView > 2.5 && _InView < 3.5) { way = float3(0, 0, 1); } // a flat picture of the same room
-        float how; float3 see = Inside(r, from, way, w, sun, how);
-        if (_InView > 5.5) return lerp(float3(1, 0.75, 0.3), float3(0.03, 0.08, 0.25), saturate(how / 7));
-        // Curtains or a blind, a hand behind the glass
-        if ((_InView < 2.5) && !ground && r.h.x > 0.3)
+        // Curtains or a blind, a hand behind the glass. Nobody looks at the room behind a curtain
+        float2 c = g + q3.xy * (0.1 / max(q3.z, 0.02)); float open = lerp(0.5, 0.12, r.g.w), x = (c.x - w.x) / size.x;
+        bool office = style > 0.5 && style < 1.5, dressed = _InView < 2.5 && !ground && r.h.x > 0.3, hidden = dressed && !office && min(x, 1 - x) < open + 0.012 * sin(c.y * 5);
+        float how = 0; float3 see = 0; [branch] if (!hidden) see = Inside(r, from, way, w, sun, how);
+        if (dressed)
         {
-            float2 c = g + q3.xy * (0.1 / max(q3.z, 0.02)); float back = r.on * 0.55 + 0.1; float3 lit = lerp(float3(1, 0.62, 0.3), 0.9, 0.2) * back * 0.55 * (r.on > 0.5 ? 1 : 0) + outside * 0.7;
-            if (style > 0.5 && style < 1.5) { float down = lerp(w.w, w.y, r.g.w * r.g.w); if (c.y > down) see = lerp(see, Lin(0.8) * lit, saturate(0.86 - 0.5 * step(0.7, frac(c.y / 0.07)) * saturate(1.5 - px * 40))); }
-            else
+            float back = r.on * 0.55 + 0.1; float3 lit = lerp(float3(1, 0.62, 0.3), 0.9, 0.2) * back * 0.55 * (r.on > 0.5 ? 1 : 0) + outside * 0.7;
+            if (office) { float down = lerp(w.w, w.y, r.g.w * r.g.w); if (c.y > down) see = lerp(see, Lin(0.8) * lit, saturate(0.86 - 0.5 * step(0.7, frac(c.y / 0.07)) * saturate(1.5 - px * 40))); }
+            else if (hidden)
             {
-                float open = lerp(0.5, 0.12, r.g.w), x = (c.x - w.x) / size.x, fold = 0.5 + 0.5 * sin(c.x * 48 + sin(c.y * 1.5 + r.h.x * 9)); if (min(x, 1 - x) < open + 0.012 * sin(c.y * 5)) see = Lin(lerp(0.88, r.tint, 0.55)) * lit * (0.65 + 0.5 * fold);
+                float fold = 0.5 + 0.5 * sin(c.x * 48 + sin(c.y * 1.5 + r.h.x * 9)); see = Lin(lerp(0.88, r.tint, 0.55)) * lit * (0.65 + 0.5 * fold);
             }
         }
         // The glass sends back the sky, more at a slant
@@ -260,10 +268,12 @@ float3 Front(int i, float3 p, float3 d, float3 n, float away, bool cheap)
         if (_InView < 2.5 || _InView > 3.5) see = see * (1 - f) * 0.92 + back_ * f * 1.1;
         hole = lerp(see, frame * outside + frame * r.on * 0.05, inFrame);
         // Shade of the hole over the glass
-        if (sun.z < 0 && !cheap) { float2 cast = g - sun.xy * (0.16 / sun.z); if (any(cast < w.xy) || any(cast > w.zw)) hole *= 0.85; }
+        if (_InView > 5.5) hole = lerp(float3(1, 0.75, 0.3), float3(0.03, 0.08, 0.25), saturate(how / 7));
+        else if (sun.z < 0 && !cheap) { float2 cast = g - sun.xy * (0.16 / sun.z); if (any(cast < w.xy) || any(cast > w.zw)) hole *= 0.85; }
     }
-    // A shop has its sign over the window, with light in it
-    return lerp(hole, out_, inWall);
+    all_ = lerp(hole, out_, inWall);
+    }
+    return all_;
 }
 
 /// The first building a ray meets
