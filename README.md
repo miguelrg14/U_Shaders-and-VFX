@@ -138,6 +138,9 @@ Click a picture to open the notes of that demo.
 <td align="center" valign="top" width="25%"><a href="BiRP_Shader-Notes/Assets/ShaderNotes/71_Interior-Mapping/README.md"><img src="docs/screenshots/71_Interior-Mapping.jpg" alt="Rooms behind the windows"></a><br><sub><b>71</b> · Rooms behind the windows</sub></td>
 <td align="center" valign="top" width="25%"><a href="BiRP_Shader-Notes/Assets/ShaderNotes/72_Day-and-Night/README.md"><img src="docs/screenshots/72_Day-and-Night.jpg" alt="Day and night"></a><br><sub><b>72</b> · Day and night</sub></td>
 </tr>
+<tr>
+<td align="center" valign="top" width="25%"><a href="BiRP_Shader-Notes/Assets/ShaderNotes/73_Deep-Snow/README.md"><img src="docs/screenshots/73_Deep-Snow.jpg" alt="Deep snow"></a><br><sub><b>73</b> · Deep snow</sub></td>
+</tr>
 </table>
 
 ## VFX notes (`URP_VFX-Notes`)

@@ -1,0 +1,97 @@
+# 73 · Deep snow
+
+![Deep snow](../../../../docs/screenshots/73_Deep-Snow.jpg)
+
+- **Demo scene:** `73_Deep-Snow.unity`
+
+## Notes
+
+A clearing at low sun, and snow that sinks under whatever walks on it. A fox wanders and leaves its paws, a ball grows as it rolls, a sledge can be pulled.
+
+1. **The height field** (`SnowField.cs`, `SnowSim.shader`). Two half float textures of 1024² (768² on the web) over 12 × 12 m take turns. Red is the surface above fresh snow, green the snow on its way to the rim, blue the snow packed in place. Red + green + blue is the amount of snow.
+2. **Looked at from below.** The fox, the ball and the sledge are drawn from under the ground: the depth test keeps the lowest point of each texel.
+3. **Press.** Where that point is under the surface, the snow goes down to it. 35 % of what goes is packed there; 65 % is pushed out.
+4. **The rim.** Pushed snow walks sideways, an eighth to each of eight neighbours, and is laid down as soon as it is no longer under anything. The ball keeps what it presses.
+5. **The angle of rest.** Each pair of neighbours steeper than the angle moves snow from the higher to the lower; both sides work out the same flow with opposite signs. Packed snow holds 76°. The angle varies from pair to pair, so walls break in clods.
+6. **New snow** fills the hollows first, a millimetre at a time (less than that is lost in a half float).
+7. **Light.** The height field casts its own soft shadows (a march of 22 steps to the sun). Inside prints and behind rims, light that has gone through snow comes out blue, because snow takes up red first. Glints are tiny mirrors in cells fixed to the world, so they do not swim when the camera moves. Grain comes from a noise made at start.
+8. **The grid** of the ground is in tiles of 3 m, each drawn with 192, 96, 48 or 16 squares a side by its distance, with a skirt to hide the joins. No compute and no tessellation.
+9. **The fox** (`SnowFox.cs`) is lofted every step round a spine and four legs, with shells for fur. It walks a four-beat walk: a paw that lands stays where it is until it is lifted.
+
+## Controls
+
+Tab / 1-7: switch what is shown · Left click: send the fox there · Left drag: roll the ball, pull the sledge · Right mouse drag: orbit · Wheel: zoom · Middle mouse drag: pan
+
+- *All*.
+- *Pressed only*: everything that goes down is packed, nothing goes to a rim.
+- *No sliding*: walls stay as they were cut.
+- *No light inside*: only the sky and its shadow in the prints.
+- *Height map*: blue below fresh snow, orange above, a line every centimetre.
+- *Heavy snowfall*: prints fill in seconds.
+- *Before: a decal*: a print painted on flat snow.
+
+Changing what moves the snow starts again with fresh snow and walks it in, so variants show the same history. The panel on the right sets the snowfall and the angle of rest.
+
+## Files
+
+- **Shaders/**: `Snow.cginc` (land, sky, light, shadows, glints), `SnowSim.shader`, `SnowGround.shader`, `SnowThings.shader`, `SnowFur.shader`, `SnowSky.shader`, `SnowFlakes.shader`, `SnowPost.shader`
+- **Scripts/**: `DeepSnow.cs`, `SnowField.cs`, `SnowFox.cs`, `SnowToys.cs` (ball and sledge), `SnowPlace.cs` (firs, cabin, fence, built in code), `SnowPen.cs`, `SnowPreset.cs`
+
+## Measured
+
+Read back from the textures by a script in the editor.
+
+Eight balls of 12 cm radius pressed 8 cm into fresh snow and taken away (litres):
+
+| | Holes | Rim | Packed | Holes not accounted for |
+|---|---|---|---|---|
+| With rim, 1024² | 13.74 | 7.95 | 5.62 | −1.25 % |
+| With rim, 768² | 13.72 | 7.92 | 5.57 | −1.67 % |
+| Pressed only, 1024² | 14.53 | 0 | 14.54 | +0.06 % |
+| Pressed only, 768² | 14.54 | 0 | 14.53 | −0.08 % |
+
+2,000 more steps of sliding after that change the total by less than 0.001 l: the loss happens while snow moves, in the rounding of half floats.
+
+The 20 seconds of history without new snow, 1024²: 106 l of holes, 37 l of rim, 46 l packed. The field has 23.2 l less; the ball says it took 22.3 l (from its path, as a slice of a circle times the distance).
+
+Slope of loose walls after sliding, round a hole 12 cm deep cut with upright walls, median (clods off, so that there is one angle to compare with):
+
+| Angle set | 40° | 52° | 65° |
+|---|---|---|---|
+| 1024² | 40.1° | 52.1° | 65.0° |
+| 768² | 40.3° | 52.1° | 65.1° |
+
+With clods the medians are 39.9°, 51.6° and 63.6° (1024²).
+
+A print of the size of a paw, 6.4 cm deep, 1024²:
+
+| Snowfall | Half as deep | Under 5 mm |
+|---|---|---|
+| Normal (0.7 mm/s) | 37 s | 67 s |
+| Heavy (3 mm/s) | 9 s | 16 s |
+
+Cost on a GTX 1660 Ti at 1600 × 900, Windows player:
+
+- 115 to 132 frames a second in every variant over two runs (228 to 252 with the height map).
+- The snow moves 30 times a second. A step of the field takes 1.26 ms at 1024² with sliding, 0.52 ms without (0.93 and 0.36 ms at 768²).
+- The fox mesh (about 5,000 vertices) takes 1.7 ms of CPU each step; a whole step, 3.3 ms.
+
+In 300 s of wandering 1,422 paws landed, and none moved while it stood.
+
+## Implementation notes
+
+- One height per point: no overhangs, and a paw lifted sideways would plough a furrow, so it goes up before it goes along.
+- What is under the surface is only known where something is seen from below. Legs deeper than the paw are hidden by it.
+- The rim does not know which way the thing was moving: it is heaped all round.
+- The ball, the sledge and the fox do not collide with fence or cabin.
+- The land under the field is almost flat: sliding looks at the snow alone, not at the slope of the ground.
+- The place is drawn in linear light and developed by `SnowPost.shader`: the project is in gamma space.
+- Sun shadows of things come from one map of 4096 × 2048; the snow shades itself from its own heights.
+- Meant to run on WebGL 2 (fragment shaders only, half float targets, a field of 768²). The shaders compile for GLES 3; it has not been run in a browser.
+
+## References
+
+- Colin Barré-Brisebois, *Deformable Snow Rendering in Batman: Arkham Origins* (GDC 2014): prints from a depth pass seen from below.
+- Anton Michels and Peter Sikachev, *Deferred Snow Deformation in Rise of the Tomb Raider* (GPU Pro 7, 2016): the raised rim.
+- Robert W. Sumner, James F. O'Brien and Jessica K. Hodgins, *Animating Sand, Mud, and Snow* (Computer Graphics Forum, 1999): pressing, pushing out and letting slopes slide on a height field.
+- James Lengyel, Emil Praun, Adam Finkelstein and Hugues Hoppe, *Real-Time Fur over Arbitrary Surfaces* (I3D 2001): fur by shells.
