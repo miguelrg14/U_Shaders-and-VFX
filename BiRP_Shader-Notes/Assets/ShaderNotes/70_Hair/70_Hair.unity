@@ -642,8 +642,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShaderStudy.HairStrands
   head: {fileID: 4300000, guid: a95e0e9d31687e74ca4a117f7163e8cd, type: 2}
-  middle: {x: 0, y: 0.29700002, z: -0.132}
-  radii: {x: 0.896, y: 1.0976, z: 1.12}
+  middle: {x: 0, y: 0.36, z: -0.12}
+  radii: {x: 0.77, y: 0.86, z: 0.92}
   strands: 7000
   pieces: 14
   locks: 260
@@ -755,8 +755,8 @@ MonoBehaviour:
   turnsPerMinute: 4
   wind: 1
   head: {fileID: 1417665879}
-  middle: {x: 0, y: 0.29700002, z: -0.132}
-  radii: {x: 0.896, y: 1.0976, z: 1.12}
+  middle: {x: 0, y: 0.36, z: -0.12}
+  radii: {x: 0.77, y: 0.86, z: 0.92}
 --- !u!114 &1588066022
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -776,8 +776,8 @@ MonoBehaviour:
   turnsPerMinute: 4
   wind: 1
   head: {fileID: 1417665879}
-  middle: {x: 0, y: 0.29700002, z: -0.132}
-  radii: {x: 0.896, y: 1.0976, z: 1.12}
+  middle: {x: 0, y: 0.36, z: -0.12}
+  radii: {x: 0.77, y: 0.86, z: 0.92}
 --- !u!114 &1588066023
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -797,8 +797,8 @@ MonoBehaviour:
   turnsPerMinute: 4
   wind: 1
   head: {fileID: 1417665879}
-  middle: {x: 0, y: 0.29700002, z: -0.132}
-  radii: {x: 0.896, y: 1.0976, z: 1.12}
+  middle: {x: 0, y: 0.36, z: -0.12}
+  radii: {x: 0.77, y: 0.86, z: 0.92}
 --- !u!114 &1588066024
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -818,8 +818,8 @@ MonoBehaviour:
   turnsPerMinute: 4
   wind: 1
   head: {fileID: 1417665879}
-  middle: {x: 0, y: 0.29700002, z: -0.132}
-  radii: {x: 0.896, y: 1.0976, z: 1.12}
+  middle: {x: 0, y: 0.36, z: -0.12}
+  radii: {x: 0.77, y: 0.86, z: 0.92}
 --- !u!114 &1588066025
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -839,8 +839,8 @@ MonoBehaviour:
   turnsPerMinute: 4
   wind: 1
   head: {fileID: 1417665879}
-  middle: {x: 0, y: 0.29700002, z: -0.132}
-  radii: {x: 0.896, y: 1.0976, z: 1.12}
+  middle: {x: 0, y: 0.36, z: -0.12}
+  radii: {x: 0.77, y: 0.86, z: 0.92}
 --- !u!114 &1588066026
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -860,8 +860,8 @@ MonoBehaviour:
   turnsPerMinute: 4
   wind: 1
   head: {fileID: 1417665879}
-  middle: {x: 0, y: 0.29700002, z: -0.132}
-  radii: {x: 0.896, y: 1.0976, z: 1.12}
+  middle: {x: 0, y: 0.36, z: -0.12}
+  radii: {x: 0.77, y: 0.86, z: 0.92}
 --- !u!114 &1588066027
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -881,8 +881,8 @@ MonoBehaviour:
   turnsPerMinute: 4
   wind: 1
   head: {fileID: 1417665879}
-  middle: {x: 0, y: 0.29700002, z: -0.132}
-  radii: {x: 0.896, y: 1.0976, z: 1.12}
+  middle: {x: 0, y: 0.36, z: -0.12}
+  radii: {x: 0.77, y: 0.86, z: 0.92}
 --- !u!114 &1588066028
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -902,8 +902,8 @@ MonoBehaviour:
   turnsPerMinute: 4
   wind: 1
   head: {fileID: 1417665879}
-  middle: {x: 0, y: 0.29700002, z: -0.132}
-  radii: {x: 0.896, y: 1.0976, z: 1.12}
+  middle: {x: 0, y: 0.36, z: -0.12}
+  radii: {x: 0.77, y: 0.86, z: 0.92}
 --- !u!114 &1588066029
 MonoBehaviour:
   m_ObjectHideFlags: 0

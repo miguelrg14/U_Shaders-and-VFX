@@ -28,11 +28,12 @@ Tab / 1-9: switch what is shown
 - **Shaders/**: `Skin.shader`, `SkinBake.shader`, `SkinCommon.cginc`
 - **Scripts/**: `SkinLight.cs`
 - **Models/**: heads, brows and eyes
+- **Editor/**: the code that sculpts them (menu *Shader Notes > 68 Skin: rebuild the heads*)
 
 ## Implementation notes
 
-- The heads come from the character creator of the Gameplay Systems repository, which describes a body as distances to shapes. Curvature is the Laplacian of that distance, and thickness is how far one can walk inwards. Both are kept in the colour of each vertex.
-- These ears are thicker than real ones, so their thickness is reduced. Lids and lips let nothing through: there is an eye or teeth behind.
+- Each head is sculpted in code as a distance to shapes: eggs and cones that melt together, with lids, lips and ears on top, and every brow hair and lash as a thin strip. Curvature is the Laplacian of that distance, and thickness is how far one can walk inwards. Both are kept in the colour of each vertex.
+- Only ears and the sides of the nose let light through. Lids and lips let nothing through: there is an eye or teeth behind.
 - The spreading of light is a sum of six bells per colour, fitted to measured skin.
 - The lamp behind casts no shadows.
 

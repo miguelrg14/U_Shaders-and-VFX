@@ -28,7 +28,7 @@ Tab / 1-9: switch what is shown
 
 ## Implementation notes
 
-- Strands start anywhere on the scalp with the same chance by area. They leave from a parting, fall and are pushed out of an egg around the head. Neighbours gather in 260 locks.
+- Strands start anywhere on the scalp with the same chance by area. They leave from a parting, fall and are kept outside the shape of the head, which is measured from its mesh. Neighbours gather in 260 locks.
 - A ribbon is never thinner than 0.7 pixels; thinner ones would break into dots.
 - There is no shadow map. How deep a strand lies is known when it grows, and the head shades as an egg would: enough for hair that keeps its shape.
 - The hair moves with the wind but it is not simulated. It does not collide.
