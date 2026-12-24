@@ -89,3 +89,4 @@ one folder and one demo scene per topic.
 | 73 | [Deep snow](73_Deep-Snow/README.md) |
 | 74 | [Pixel art](74_Pixel-Art/README.md) |
 | 75 | [Oil strokes](75_Oil-Strokes/README.md) |
+| 76 | [Watercolour and ink](76_Watercolour-and-Ink/README.md) |

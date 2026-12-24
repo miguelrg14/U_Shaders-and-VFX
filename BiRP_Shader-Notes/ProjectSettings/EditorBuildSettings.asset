@@ -233,4 +233,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/ShaderNotes/75_Oil-Strokes/75_Oil-Strokes.unity
     guid: 1f753ec85321b0b4f9c730410a6c1c57
+  - enabled: 1
+    path: Assets/ShaderNotes/76_Watercolour-and-Ink/76_Watercolour-and-Ink.unity
+    guid: 01987aa0158f4214da1bd4e38818e94c
   m_configObjects: {}
