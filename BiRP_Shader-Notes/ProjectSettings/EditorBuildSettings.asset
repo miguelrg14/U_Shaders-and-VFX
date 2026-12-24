@@ -236,4 +236,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/ShaderNotes/76_Watercolour-and-Ink/76_Watercolour-and-Ink.unity
     guid: 01987aa0158f4214da1bd4e38818e94c
+  - enabled: 1
+    path: Assets/ShaderNotes/77_Hatching-and-Halftone/77_Hatching-and-Halftone.unity
+    guid: ac08444fca74a2c4b8433abe3da746d3
   m_configObjects: {}

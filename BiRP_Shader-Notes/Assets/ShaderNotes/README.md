@@ -90,3 +90,4 @@ one folder and one demo scene per topic.
 | 74 | [Pixel art](74_Pixel-Art/README.md) |
 | 75 | [Oil strokes](75_Oil-Strokes/README.md) |
 | 76 | [Watercolour and ink](76_Watercolour-and-Ink/README.md) |
+| 77 | [Hatching and halftone](77_Hatching-and-Halftone/README.md) |

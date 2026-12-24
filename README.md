@@ -144,6 +144,9 @@ Click a picture to open the notes of that demo.
 <td align="center" valign="top" width="25%"><a href="BiRP_Shader-Notes/Assets/ShaderNotes/75_Oil-Strokes/README.md"><img src="docs/screenshots/75_Oil-Strokes.jpg" alt="Oil strokes"></a><br><sub><b>75</b> · Oil strokes</sub></td>
 <td align="center" valign="top" width="25%"><a href="BiRP_Shader-Notes/Assets/ShaderNotes/76_Watercolour-and-Ink/README.md"><img src="docs/screenshots/76_Watercolour-and-Ink.jpg" alt="Watercolour and ink"></a><br><sub><b>76</b> · Watercolour and ink</sub></td>
 </tr>
+<tr>
+<td align="center" valign="top" width="25%"><a href="BiRP_Shader-Notes/Assets/ShaderNotes/77_Hatching-and-Halftone/README.md"><img src="docs/screenshots/77_Hatching-and-Halftone.jpg" alt="Hatching and halftone"></a><br><sub><b>77</b> · Hatching and halftone</sub></td>
+</tr>
 </table>
 
 ## VFX notes (`URP_VFX-Notes`)
